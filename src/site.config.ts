@@ -69,6 +69,16 @@ export const CHAPTERS: Chapter[] = [
     Content: lazy(() => import('./chapters/00-overview/content.mdx')),
   },
   {
+    id: 'mock',
+    no: 'M',
+    group: 'extra',
+    title: 'Mock Exam',
+    subtitle: 'ข้อสอบจำลอง',
+    source: 'ทุกบท',
+    blurb: 'ข้อสอบจำลองรวมทุกบท เต็ม 60 คะแนน แบ่งตามสัดส่วนจริง — ถูก/ผิด, ข้อเขียน/วาด/คำนวณ และช้อยส์รวม · โจทย์ใหม่ปนแนวข้อสอบปีก่อน',
+    Content: lazy(() => import('./chapters/01-mock/content.mdx')),
+  },
+  {
     id: 'design',
     no: 8,
     title: 'Software Design + Bad Smell',

@@ -27,6 +27,19 @@
   color: var(--muted);
   border: 1px solid var(--border);
 }
+.pts {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+a.kind {
+  text-decoration: none;
+}
+a.kind:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
 .past {
   background: var(--accent-soft);
   color: var(--text);

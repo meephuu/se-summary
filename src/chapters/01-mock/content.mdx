@@ -1,0 +1,628 @@
+## วิธีใช้ข้อสอบจำลอง
+
+- รวมโจทย์จาก**ทุกบท** แบ่งคะแนนตามสัดส่วนจริงของแต่ละบท (เต็ม **60 คะแนน**) · โจทย์ส่วนใหญ่**แต่งใหม่** ปนกับข้อที่ดัดแปลงจากแนวข้อสอบปีก่อน (ป้าย **แนวข้อสอบปีก่อน**)
+- ข้อสอบจริงเป็นข้อเขียน → **เขียนตอบลงกระดาษให้ครบทั้งชุดก่อน** แล้วค่อยกด **ดูเฉลย** ตรวจให้คะแนนตัวเอง
+- ป้าย **บท N** บนการ์ดโจทย์กดแล้วไปหน้าบทนั้น ใช้ทบทวนข้อที่ทำไม่ได้
+- ทำเสร็จแล้วต่อด้วย**ตอนที่ 3 ช้อยส์รวม** (กดตอบแล้วรู้ผลทันที นับคะแนนในหน้า Overview)
+
+| ตอน | บท | คะแนน |
+|---|---|---|
+| 1 ถูก/ผิด | ทุกบท | 6 |
+| 2 ข้อเขียน | 8 Design + Bad Smell | 8 |
+| | 9 Testing | 9 |
+| | 10 UI | 6 |
+| | 13 Architecture & NFRs | 6 |
+| | 12 Docker + 14 Security + 15 DevSecOps | 19 |
+| | 16 Maintenance + 17 SCM/SQA + 19 Standards | 6 |
+| | **รวม** | **60** |
+
+<div className="practice-divider">ตอนที่ 1 — ถูก/ผิด (ข้อละ 0.5 คะแนน)</div>
+
+## ถูก/ผิด พร้อมเหตุผล
+
+<Q n={1} kind="ถูก/ผิด" pts={6}>
+
+ตอบ **ถูก** หรือ **ผิด** ถ้าผิดให้บอกว่าที่ถูกคืออะไร
+
+1. Refactoring คือการแก้โค้ดให้ทำงานเร็วขึ้นโดยยอมเปลี่ยนพฤติกรรมภายนอกของโปรแกรม
+2. Data coupling ดีกว่า Control coupling
+3. Statement coverage 100% รับประกันว่าได้ branch coverage 100% ด้วย
+4. ตามนิยามของ Myers "successful test" คือ test ที่เจอ error
+5. Big-bang integration ต้องเขียน stub และ driver จำนวนมาก
+6. Ease of learning สำคัญที่สุดสำหรับ specialized system ที่ expert ใช้งานทุกวัน
+7. ลำดับคำสั่งใน Dockerfile มีผลต่อความเร็วในการ build
+8. Container มี guest OS ของตัวเองเหมือน VM
+9. Payload ของ JWT ถูกเข้ารหัส (encrypted) ไว้ คนที่ไม่มี key อ่านไม่ได้
+10. Continuous Delivery คือการ deploy ทุก change ที่ผ่าน test ขึ้น production โดยอัตโนมัติ
+11. แยก database ไปไว้อีกเครื่อง (ต่ออนุกรมกับ app server) ทำให้ availability รวมของระบบสูงขึ้น
+12. Baseline จะแก้ไขได้ต้องผ่าน formal change control เท่านั้น
+
+<Ans>
+
+1. **ผิด** — refactoring ต้อง**ไม่เปลี่ยนพฤติกรรม** แค่จัดโครงสร้างโค้ดใหม่ให้อ่าน/ดูแลง่าย
+2. **ถูก** — data coupling (ส่งเฉพาะค่าที่ใช้) ดีที่สุด · control coupling (ส่ง flag ไปสั่ง logic) แย่กว่า
+3. **ผิด** — เช่น `abs(x)` เทสแค่ x ติดลบ ได้ statement 100% แต่ branch 50%
+4. **ถูก** — test ที่ดีคือ test ที่มีโอกาสเจอ error ที่ยังไม่เคยเจอ
+5. **ผิด** — big-bang รวมทุก module ทีเดียว **ไม่ต้องสร้าง** stub/driver แต่เมื่อ fail จะหาไม่เจอว่าผิดที่ไหน
+6. **ผิด** — expert ที่ใช้ทุกวันต้องการ **ease of use** · ease of learning สำคัญกับผู้ใช้ใหม่/นาน ๆ ใช้
+7. **ถูก** — layer ไหนเปลี่ยน layer ข้างล่างต้อง build ใหม่หมด จึงต้องวางสิ่งที่เปลี่ยนน้อยไว้บน
+8. **ผิด** — container ใช้ kernel ของ host OS ร่วมกัน (abstraction ของ application layer) · VM มี guest OS บน hypervisor
+9. **ผิด** — payload แค่ **Base64Url-encoded** ใครก็ decode อ่านได้ (แก้แล้ว signature ไม่ตรง)
+10. **ผิด** — นั่นคือ Continuous **Deployment** · Delivery = artifact พร้อม deploy เสมอ แต่**คนกดอนุมัติ**
+11. **ผิด** — ต่ออนุกรม A_total = A_app × A_db **ลดลง** (แต่ recoverability ดีขึ้น)
+12. **ถูก** — baseline = spec ที่ผ่าน FTR แล้ว แก้ได้ผ่าน formal change control เท่านั้น
+
+</Ans>
+</Q>
+
+<div className="practice-divider">ตอนที่ 2 — ข้อเขียน (54 คะแนน)</div>
+
+## Design + Bad Smell (8 คะแนน)
+
+<Q n={2} kind="จับคู่" ch="design" pts={3} past>
+
+ระบุชนิดของ **cohesion** หรือ **coupling** (ข้อละ 0.5)
+
+1. class `Utils` มี `formatDate()`, `sendEmail()`, `calcTax()` อยู่รวมกัน
+2. ฟังก์ชัน `startup()` เปิดไฟล์ log, connect database และโหลด config เพราะต้องทำตอนเปิดโปรแกรมพร้อมกัน
+3. ฟังก์ชัน `sqrt(x)` คืนค่ารากที่สองของ x
+4. module อ่าน record ลูกค้าจากไฟล์ แล้วใช้ record เดียวกันนั้นคำนวณยอดค้างและพิมพ์ใบแจ้งหนี้
+5. `printLabel(Customer c)` รับทั้ง object ลูกค้า แต่ใช้แค่ `c.name` กับ `c.address` — ควรแก้อย่างไร
+6. module สองตัวอ่าน/เขียนตัวแปร global `currentUser` ร่วมกัน
+
+<Ans>
+
+1. **Coincidental cohesion** (แย่สุด) — รวมกันโดยบังเอิญ ไม่เกี่ยวกันเลย
+2. **Temporal cohesion** — รวมเพราะทำในเวลาเดียวกัน
+3. **Functional cohesion** (ดีสุด) — ทำหน้าที่เดียว
+4. **Communicational cohesion** — ทำงานบนข้อมูลชุดเดียวกัน
+5. **Stamp coupling** — ส่งทั้ง structure แต่ใช้บาง field → แก้เป็น `printLabel(name, address)` ให้เหลือ **data coupling**
+6. **Common coupling** — ใช้ global data ร่วมกัน
+
+</Ans>
+</Q>
+
+<Q n={3} kind="วาด" ch="design" pts={3}>
+
+ร้านค้าออนไลน์รองรับการจ่ายเงินด้วย **บัตรเครดิต** และ **PromptPay** และต่อไปจะเพิ่มวิธีใหม่อีก (เช่น e-wallet) โดย**ไม่อยากแก้ class `Checkout` เดิม**
+
+1. ควรใช้ design pattern อะไร ตอบ NFR ข้อไหน
+2. วาด class diagram ของ pattern นี้
+
+<Ans>
+
+1. **Strategy pattern** → ตอบ **extensibility** (เพิ่มวิธีจ่ายใหม่ = เพิ่ม class ใหม่ที่ implement interface ไม่ต้องแก้ `Checkout`)
+2. class diagram
+
+<Diagram
+  width={700}
+  height={250}
+  nodes={[
+    { id: 'c', x: 120, y: 60, label: 'Checkout\n- strategy: PaymentStrategy\n+ checkout(amount)', w: 220, h: 78 },
+    { id: 'i', x: 480, y: 60, label: 'PaymentStrategy\n+ pay(amount)', sub: '«interface»', w: 200, h: 70, tone: 'accent' },
+    { id: 'a', x: 290, y: 205, label: 'CreditCardPayment\n+ pay(amount)', w: 170, h: 56 },
+    { id: 'b', x: 480, y: 205, label: 'PromptPayPayment\n+ pay(amount)', w: 170, h: 56 },
+    { id: 'w', x: 640, y: 205, label: 'WalletPayment\n(เพิ่มทีหลัง)', w: 120, h: 56, tone: 'muted' },
+  ]}
+  edges={[
+    { from: 'c', to: 'i', label: 'uses', labelOffset: -12 },
+    { from: 'a', to: 'i', dashed: true },
+    { from: 'b', to: 'i', dashed: true },
+    { from: 'w', to: 'i', dashed: true },
+  ]}
+  caption="เส้นทึบ = association (Checkout ถือ strategy) · เส้นประหัวสามเหลี่ยม = realization (implement interface)"
+/>
+
+ต้องมี: interface กลางที่มี operation `pay()`, concrete class หลายตัว implement, context (`Checkout`) อ้างถึง **interface** ไม่ใช่ class จริง
+
+</Ans>
+</Q>
+
+<Q n={4} kind="แก้โค้ด" ch="design" pts={2} past>
+
+ระบุ bad smell **2 อย่าง** ในโค้ดนี้ และ refactor (เขียนโค้ดหลังแก้)
+
+```java
+class Invoice {
+  void print(String name, String street, String city, String zip, double total) {
+    System.out.println("Name: " + name);
+    System.out.println("Address: " + street + ", " + city + " " + zip);
+    System.out.println("Total: " + total * 1.07);
+  }
+  void email(String name, String street, String city, String zip, double total, String to) {
+    String body = "Name: " + name + "\nAddress: " + street + ", " + city + " " + zip
+                + "\nTotal: " + total * 1.07;
+    mailer.send(to, body);
+  }
+}
+```
+
+<Ans>
+
+- **Long parameter list** (street, city, zip มาเป็นกลุ่มเสมอ) → **Introduce Parameter Object** `Address`
+- **Duplicated code** (สร้างข้อความเหมือนกันสองที่) → **Extract Method** `summary()`
+
+```java
+class Address {
+  String street, city, zip;
+  String format() { return street + ", " + city + " " + zip; }
+}
+class Invoice {
+  String summary(String name, Address addr, double total) {
+    return "Name: " + name + "\nAddress: " + addr.format()
+         + "\nTotal: " + total * 1.07;
+  }
+  void print(String name, Address addr, double total) {
+    System.out.println(summary(name, addr, total));
+  }
+  void email(String name, Address addr, double total, String to) {
+    mailer.send(to, summary(name, addr, total));
+  }
+}
+```
+
+refactor ทีละขั้น แล้ว compile + test ทุกครั้ง (พฤติกรรมต้องเหมือนเดิม)
+
+</Ans>
+</Q>
+
+## Software Testing (9 คะแนน)
+
+<Q n={5} kind="คำนวณ" ch="testing" pts={3} past>
+
+```python
+def shipping_fee(weight, express):
+    if weight <= 0:
+        return -1
+    fee = 50
+    if weight > 5:
+        fee += 20 * (weight - 5)
+    if express:
+        fee *= 2
+    return fee
+```
+
+1. วาด **control flow graph** และหา **cyclomatic complexity**
+2. เขียน **basis paths** พร้อม test case (input + expected output) ของแต่ละ path
+3. ต้องใช้ test case อย่างน้อยกี่เคสจึงได้ **statement coverage 100%** และ **branch coverage 100%**
+
+<Ans>
+
+1. CFG (ใส่ exit node 8 เพราะมี return 2 จุด)
+
+<Diagram
+  width={420}
+  height={470}
+  maxWidth={360}
+  nodes={[
+    { id: '1', x: 210, y: 30, label: '1', shape: 'circle' },
+    { id: '2', x: 70, y: 110, label: '2', shape: 'circle' },
+    { id: '3', x: 260, y: 110, label: '3', shape: 'circle' },
+    { id: '4', x: 360, y: 185, label: '4', shape: 'circle' },
+    { id: '5', x: 260, y: 260, label: '5', shape: 'circle' },
+    { id: '6', x: 360, y: 335, label: '6', shape: 'circle' },
+    { id: '7', x: 260, y: 400, label: '7', shape: 'circle' },
+    { id: '8', x: 120, y: 440, label: '8', shape: 'circle' },
+  ]}
+  edges={[
+    { from: '1', to: '2', label: 'T', labelOffset: 10 },
+    { from: '1', to: '3', label: 'F', labelOffset: -10 },
+    { from: '3', to: '4', label: 'T', labelOffset: -10 },
+    { from: '3', to: '5', label: 'F', labelOffset: 10 },
+    { from: '4', to: '5' },
+    { from: '5', to: '6', label: 'T', labelOffset: -10 },
+    { from: '5', to: '7', label: 'F', labelOffset: 10 },
+    { from: '6', to: '7' },
+    { from: '2', to: '8' },
+    { from: '7', to: '8' },
+  ]}
+  caption="1 = if weight ≤ 0 · 2 = return −1 · 3 = fee = 50; if weight > 5 · 4 = fee += … · 5 = if express · 6 = fee *= 2 · 7 = return fee · 8 = exit"
+/>
+
+E = 10, N = 8 → **C = 10 − 8 + 2 = 4** (ตรวจ: decision 3 จุด → 3 + 1 = 4 ✓)
+
+2. 4 basis paths (แต่ละ path มี edge ใหม่อย่างน้อย 1 เส้น)
+
+| Path | Input | Expected |
+|---|---|---|
+| 1-2-8 | weight = 0, express = False | −1 |
+| 1-3-5-7-8 | weight = 3, express = False | 50 |
+| 1-3-4-5-7-8 | weight = 7, express = False | 50 + 20×2 = 90 |
+| 1-3-5-6-7-8 | weight = 3, express = True | 100 |
+
+3. **Statement 100% = 2 เคส** (weight ≤ 0 หนึ่งเคส + weight > 5 และ express = True หนึ่งเคส เช่น weight = 7 → 180) · **Branch 100% = 3 เคส** (weight ≤ 0 · weight > 5 + express · weight ≤ 5 + ไม่ express) — ทุก decision ต้องได้ทั้ง T และ F แต่ถ้า weight ≤ 0 จะ return ก่อนถึง decision อื่น
+
+</Ans>
+</Q>
+
+<Q n={6} kind="คำนวณ" ch="testing" pts={4} past>
+
+ระบบตั้งรหัสผ่านกำหนดว่า **ความยาวต้องอยู่ระหว่าง 8–16 ตัวอักษร** (นับเป็นจำนวนเต็ม)
+
+1. ใช้ **ECP** แบ่ง equivalence class ของความยาว และเลือกค่าตัวแทน
+2. ใช้ **BVA** เขียนค่าความยาวที่ใช้ทดสอบทั้ง 7 ค่า
+3. ถ้าเพิ่มเงื่อนไข "ต้องมีตัวเลขอย่างน้อย 1 ตัว" จะมี equivalence class รวมทั้งหมดกี่ class และถ้าเอาค่า BVA ของความยาวมาจับคู่กับ มี/ไม่มีตัวเลข ได้ test case กี่เคส
+
+<Ans>
+
+1. 3 class: **invalid** (≤ 7) เช่น 5 · **valid** (8–16) เช่น 12 · **invalid** (≥ 17) เช่น 20
+2. min− = **7**, min = **8**, min+ = **9**, nom = **12**, max− = **15**, max = **16**, max+ = **17**
+3. ตัวเลข: valid (มี) + invalid (ไม่มี) = 2 class → **รวม 3 + 2 = 5 class** · BVA × ตัวเลข = 7 × 2 = **14 test cases**
+
+</Ans>
+</Q>
+
+<Q n={7} kind="เขียน" ch="testing" pts={2} past>
+
+โครงสร้าง module: **Main** เรียก **A** และ **B** · **A** เรียก **C** และ **D**
+
+<Diagram
+  width={420}
+  height={200}
+  maxWidth={380}
+  nodes={[
+    { id: 'm', x: 210, y: 35, label: 'Main', w: 90 },
+    { id: 'a', x: 120, y: 105, label: 'A', w: 80 },
+    { id: 'b', x: 300, y: 105, label: 'B', w: 80 },
+    { id: 'c', x: 60, y: 170, label: 'C', w: 70 },
+    { id: 'd', x: 180, y: 170, label: 'D', w: 70 },
+  ]}
+  edges={[
+    { from: 'm', to: 'a' },
+    { from: 'm', to: 'b' },
+    { from: 'a', to: 'c' },
+    { from: 'a', to: 'd' },
+  ]}
+/>
+
+1. ถ้าทำ **top-down integration** เริ่มจาก Main ต้องสร้างอะไร แทน module ไหนบ้าง
+2. ถ้าทำ **bottom-up** ต้องสร้างอะไร
+3. **Big-bang** มีข้อเสียอะไร
+
+<Ans>
+
+1. สร้าง **stub** (อยู่ใต้ module ที่เทส แทน module ที่ถูกเรียก) — เทส Main ต้องมี stub แทน **A, B** → แทน A ด้วยของจริงแล้วต้องมี stub แทน **C, D**
+2. สร้าง **driver** (อยู่เหนือ module เรียกและส่ง test case) — driver แทน A เพื่อเทส C, D · แล้ว driver แทน Main เพื่อเทส cluster A–C–D และ B
+3. รวมทุก module ทีเดียว ไม่ต้องสร้าง stub/driver แต่เมื่อ fail **ไม่รู้ว่าผิดที่ module หรือ interface ไหน** แก้ยาก
+
+</Ans>
+</Q>
+
+## UI Design (6 คะแนน)
+
+<Q n={8} kind="วาด" ch="ui" pts={4} past>
+
+แอปสั่งอาหาร: เริ่มที่หน้า **Login** → เข้า **Main Menu** · จาก Main Menu ไป **Restaurant List** ได้ กดร้านแล้วเข้า **Restaurant Menu** (เลือกอาหารใส่ตะกร้า) → **Cart** → กด Checkout ไป **Payment** → จ่ายเสร็จแสดง **Order Status** แล้วกลับ Main Menu ได้ · จาก Main Menu ยังดู **Order History** ได้
+
+1. วาด **WND** (ระบุชนิดของแต่ละหน้า)
+2. หลังกด Pay ระบบต้องรอ payment gateway ประมาณ 10 วินาที ควรแสดง message แบบไหน และต้องมีอะไร
+3. ตอนกดลบอาหารทั้งตะกร้า ควรแสดง message แบบไหน
+
+<Ans>
+
+1. WND
+
+<Diagram
+  width={780}
+  height={260}
+  nodes={[
+    { id: 'lg', x: 80, y: 60, label: 'Login', sub: '«form»', w: 120 },
+    { id: 'mm', x: 280, y: 60, label: 'Main Menu', sub: '«menu»', w: 130 },
+    { id: 'rl', x: 490, y: 60, label: 'Restaurant List', sub: '«report»', w: 140 },
+    { id: 'rm', x: 690, y: 60, label: 'Restaurant Menu', sub: '«form»', w: 150 },
+    { id: 'ct', x: 690, y: 210, label: 'Cart', sub: '«form»', w: 120 },
+    { id: 'py', x: 490, y: 210, label: 'Payment', sub: '«form»', w: 130 },
+    { id: 'st', x: 280, y: 210, label: 'Order Status', sub: '«report»', w: 130 },
+    { id: 'hi', x: 80, y: 210, label: 'Order History', sub: '«report»', w: 130 },
+  ]}
+  edges={[
+    { from: 'lg', to: 'mm', label: 'Login', labelOffset: -12 },
+    { from: 'mm', to: 'rl', label: 'Order food', labelOffset: -12 },
+    { from: 'rl', to: 'rm', label: 'click ร้าน', labelOffset: -12 },
+    { from: 'rm', to: 'ct', label: 'View cart', labelOffset: -40 },
+    { from: 'ct', to: 'py', label: 'Checkout', labelOffset: 12 },
+    { from: 'py', to: 'st', label: 'Pay', labelOffset: 12 },
+    { from: 'st', to: 'mm', label: 'Back', labelOffset: -26 },
+    { from: 'mm', to: 'hi', label: 'History', labelOffset: 14 },
+  ]}
+  caption="กล่อง = หน้าจอพร้อม stereotype («form», «menu», «report») · ลูกศร = action ที่ทำให้ย้ายหน้า"
+/>
+
+2. **Delay message** — รอเกิน 7 วินาทีต้องบอกว่ากำลังทำอะไร และมีปุ่ม **Cancel**
+3. **Confirmation message** ("ต้องการลบอาหารทั้งหมดในตะกร้าใช่ไหม?") — ตามหลัก **prevent mistakes** ของ navigation design
+
+</Ans>
+</Q>
+
+<Q n={9} kind="จับคู่" ch="ui" pts={2}>
+
+แต่ละปัญหาขัดกับหลักการ UI ข้อไหน (Layout, Content awareness, Aesthetics, User experience, Consistency, Minimal user effort)
+
+1. บางหน้าใช้ปุ่ม "Save" บางหน้า "บันทึก" บางหน้า "OK"
+2. จาก main menu ต้องคลิก 5 ครั้งกว่าจะเห็นเกรด
+3. ฟอร์มไม่มีชื่อหน้า ผู้ใช้ไม่รู้ว่ากำลังกรอกอะไรอยู่
+4. หน้าจอสำหรับผู้ใช้มือใหม่อัดข้อมูลเต็มพื้นที่ประมาณ 80%
+
+<Ans>
+
+1. **Consistency** — terminology และ navigation control ต้องเหมือนกันทุกหน้า
+2. **Minimal user effort** — three-click rule
+3. **Content awareness** — ทุกหน้าต้องมี title ให้รู้ว่าอยู่ที่ไหน
+4. **Aesthetics** — density สำหรับ novice ควร \< 50%
+
+</Ans>
+</Q>
+
+## Architecture & NFRs (6 คะแนน)
+
+<Q n={10} kind="คำนวณ" ch="architecture" pts={3}>
+
+ระบบต่ออนุกรม: load balancer (A = 0.9999) → app server → database (A = 0.995) · app server แต่ละเครื่อง A = 0.98 (1 ปี = 8,760 ชม.)
+
+1. ถ้ามี app server **1 เครื่อง** availability รวมเท่าไร ล่มกี่ชั่วโมงต่อปี
+2. ถ้ามี app server **3 เครื่องขนานกัน** หลัง load balancer availability รวมเท่าไร
+3. ข้อ 2 จะได้จริงต้องมีเงื่อนไขอะไร และตอนนี้จุดอ่อนของระบบอยู่ที่ไหน
+
+<Ans>
+
+1. 0.9999 × 0.98 × 0.995 ≈ **0.9750** → ล่ม 0.025 × 8,760 ≈ **219 ชม./ปี**
+2. app 3 เครื่องขนาน = 1 − (0.02)³ = 0.999992 → 0.9999 × 0.999992 × 0.995 ≈ **0.9949** (≈ 45 ชม./ปี)
+3. app ต้อง **stateless** (ไม่เก็บ session ใน instance), มี **health check**, LB เอาเครื่องที่พังออก, capacity พอเมื่อเหลือ **N−1** เครื่อง · จุดอ่อนตอนนี้คือ **database** (0.995 ต่ำสุด) และ **LB ตัวเดียวเป็น SPOF** → ทำ DB replica / LB สำรอง
+
+</Ans>
+</Q>
+
+<Q n={11} kind="เขียน" ch="architecture" pts={3}>
+
+ทีมแยกระบบเป็น service **Order** กับ **Payment** รันคนละ container คุยกันผ่าน HTTP แต่ทั้งสองใช้ **database ก้อนเดียวกัน** และทุกครั้งที่แก้ต้อง **deploy พร้อมกันทั้งคู่**
+
+1. ระบบนี้เรียกว่าอะไร มีปัญหาอะไร ควรแก้ทางไหน
+2. Order เรียก `POST /payments` แล้ว **timeout** ควร retry ทันทีเลยไหม ต้องออกแบบอย่างไรไม่ให้ตัดเงินซ้ำ
+
+<Ans>
+
+1. **Distributed monolith** — แยก process คุยผ่าน network (จ่ายต้นทุน network แล้ว) แต่ **deploy แยกไม่ได้** และ**ไม่ได้เป็นเจ้าของข้อมูลตัวเอง** → แย่สุด · แก้: ให้แต่ละ service เป็นเจ้าของข้อมูลตัวเองและเรียกกันผ่าน API เท่านั้นให้ deploy แยกได้ **หรือ** รวมกลับเป็น **modular monolith** ถ้ายังไม่จำเป็นต้องแยก
+2. ไม่ควร retry มั่ว ๆ เพราะ POST ไม่ idempotent (คำขอแรกอาจสำเร็จไปแล้ว) → ส่ง **idempotency key** ไปด้วย ให้ Payment ตรวจว่าเคยทำ key นี้แล้วหรือยัง, ตั้ง **timeout**, retry ด้วย **exponential backoff + jitter** และจำกัดจำนวนครั้ง
+
+</Ans>
+</Q>
+
+## Docker + Security + DevSecOps (19 คะแนน)
+
+<Q n={12} kind="เขียน" ch="deploy" pts={3} past>
+
+```text
+$ ______________
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS         PORTS                    NAMES
+3f2a1b9c8d7e   shop-api:1.4.2   "node server.js"         2 minutes ago   Up 2 minutes   0.0.0.0:8080->3000/tcp   api
+9e8d7c6b5a4f   postgres:16      "docker-entrypoint.s…"   2 minutes ago   Up 2 minutes   5432/tcp                 db
+```
+
+1. ผลนี้ได้จากคำสั่งอะไร
+2. ผู้ใช้ต้องเปิด browser ที่ URL อะไรบนเครื่อง host จึงเข้า api ได้ และแอปใน container ฟังที่ port อะไร
+3. container `db` ไม่ได้ publish port ไว้ หมายความว่าอะไร api ยังคุยกับ db ได้ไหม
+4. เขียนคำสั่ง `docker run` ที่สร้าง container `api` นี้
+
+<Ans>
+
+1. **`docker ps`** (หรือ `docker container ls`) — ดู container ที่กำลังรัน
+2. **`http://localhost:8080`** · แอปฟังที่ **3000** ใน container (รูปแบบ `host:container` → 8080 → 3000)
+3. เข้าถึง db จาก host โดยตรงไม่ได้ (5432 เปิดแค่ภายใน container network) แต่ **api คุยกับ db ได้** ถ้าอยู่ network เดียวกัน (เช่น compose) โดยเรียกด้วยชื่อ `db:5432` — ปลอดภัยกว่าเปิด DB ออกนอก
+4. `docker run -d --name api -p 8080:3000 shop-api:1.4.2`
+
+</Ans>
+</Q>
+
+<Q n={13} kind="แก้โค้ด" ch="deploy" pts={3} past>
+
+เขียน `compose.yaml` ให้มี 2 service
+
+- **api** — build จากโฟลเดอร์ `./api`, เปิด port 8080 บน host ไปที่ 3000 ใน container, รู้ connection string ของ db และเริ่มหลัง db
+- **db** — ใช้ image `postgres:16`, ข้อมูลต้องไม่หายเมื่อลบ container, **ห้ามเขียนรหัสผ่านลงไฟล์ตรง ๆ** (อ่านจาก `.env`)
+
+แล้วตอบว่าหลัง `docker compose down` และ `docker compose down -v` ข้อมูลใน db ยังอยู่ไหม
+
+<Ans>
+
+```yaml
+services:
+  api:
+    build: ./api
+    ports:
+      - "8080:3000"
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/shop
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: shop
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
+```
+
+- `${DB_PASSWORD}` ถูกแทนค่าจากไฟล์ `.env` (ไม่ commit `.env` ขึ้น git) · api เรียก db ด้วยชื่อ service `db`
+- **named volume** `db-data` เก็บข้อมูลนอก container (container เป็น ephemeral)
+- `docker compose down` → ลบ container + network แต่ **volume ยังอยู่ ข้อมูลไม่หาย** · `down -v` → **ลบ volume ด้วย ข้อมูลหาย**
+
+</Ans>
+</Q>
+
+<Q n={14} kind="คำนวณ" ch="deploy" pts={2}>
+
+1. บริการตั้ง SLO availability **99.9% ต่อ 30 วัน** เดือนนี้ล่มไปแล้ว 3 ครั้ง ครั้งละ 12 นาที error budget เหลือกี่นาที ทีมควรทำอย่างไร
+2. ระบบ backup ทุก 6 ชั่วโมง backup ล่าสุดตอน 02:00 · ดิสก์พังตอน 05:30 · กู้ระบบกลับมาใช้ได้ตอน 07:00 — ข้อมูลหายไปช่วงไหน (RPO ที่เกิดจริง) และ downtime เท่าไร (RTO ที่เกิดจริง) ถ้าเป้าหมายคือ RPO ≤ 4 ชม. และ RTO ≤ 1 ชม. ผ่านไหม
+
+<Ans>
+
+1. budget = 0.1% × 43,200 = **43.2 นาที** · ใช้ไป 36 นาที → **เหลือ 7.2 นาที** → ใกล้หมด ควรชะลอการปล่อย feature เสี่ยง ๆ เน้น reliability
+2. ข้อมูลหายตั้งแต่ 02:00–05:30 = **3.5 ชม.** → **ผ่าน** RPO ≤ 4 ชม. · ระบบล่ม 05:30–07:00 = **1.5 ชม.** → **ไม่ผ่าน** RTO ≤ 1 ชม.
+
+</Ans>
+</Q>
+
+<Q n={15} kind="แก้โค้ด" ch="security" pts={4} past>
+
+หาช่องโหว่ **4 จุด** ในโค้ด Express นี้ บอกว่าเป็นช่องโหว่อะไร และแก้อย่างไร
+
+```js
+app.get('/orders', async (req, res) => {
+  const rows = await db.query(
+    "SELECT * FROM orders WHERE user_id = " + req.query.userId)          // (1)
+  res.send(`<h2>ผลการค้นหา: ${req.query.q}</h2>` + renderTable(rows))    // (2)
+})
+
+app.post('/login', async (req, res) => {
+  const user = await db.findUserByEmail(req.body.email)
+  if (user && md5(req.body.password) === user.passwordHash) {            // (3)
+    res.cookie('sid', createSession(user.id))                            // (4)
+    res.redirect('/orders')
+  }
+})
+```
+
+<Ans>
+
+1. **SQL injection** (ต่อ string) → parameter binding `db.query("… WHERE user_id = $1", [id])` และยังเป็น **IDOR / Broken Access Control** เพราะเชื่อ `userId` จาก query → ต้องใช้ user id จาก **session ที่ server** เท่านั้น
+2. **Reflected XSS** — เอา `q` ใส่ HTML ตรง ๆ → **escape / output encoding** ตาม context (หรือใช้ template engine ที่ escape อัตโนมัติ) + CSP เสริม
+3. **MD5 ไม่ใช่ password hashing** (เร็ว ไม่มี salt) → เก็บด้วย **Argon2id** (หรือ bcrypt/scrypt) ที่มี **salt สุ่มต่อ password + cost** แล้วใช้ `verify()` ของ library
+4. **Cookie ไม่มี attribute ป้องกัน** → `res.cookie('sid', id, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 1800000 })` · และควร **rotate session id** หลัง login
+
+</Ans>
+</Q>
+
+<Q n={16} kind="เขียน" ch="security" pts={2} past>
+
+1. แอปมีปุ่ม **"Login with Google"** และขอสิทธิ์อ่าน **Google Calendar** ของผู้ใช้ ส่วนไหนใช้ OAuth 2.0 ส่วนไหนใช้ OpenID Connect ได้ token อะไร
+2. ผู้ใช้ decode JWT ของตัวเองเห็น `{"sub":"6530000021","role":"student"}` แล้วแก้เป็น `"role":"admin"` ส่งกลับไป จะเกิดอะไรขึ้น ถ้า server ทำถูกต้อง
+
+<Ans>
+
+1. **OpenID Connect** = authentication (รู้ว่าผู้ใช้คือใคร) → ได้ **ID token** (JWT) · **OAuth 2.0** = authorization ให้แอปเข้าถึง Calendar แทนผู้ใช้โดยไม่รู้ password → ได้ **access token**
+2. payload แค่ Base64Url-encoded แก้ได้ แต่ **signature จะไม่ตรง** → server ที่ **ตรวจ signature** (รวมถึง alg, issuer, audience, exp) ต้องปฏิเสธ token · บทเรียน: ห้ามเชื่อ claim โดยไม่ verify และห้ามใส่ข้อมูลลับใน payload
+
+</Ans>
+</Q>
+
+<Q n={17} kind="เขียน" ch="devsecops" pts={3} past>
+
+```yaml
+name: Build and Deploy
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm audit --audit-level=high
+  deploy:
+    needs: [ test, audit ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Deploying with token ${{ secrets.DEPLOY_TOKEN }}"
+      - run: ./deploy.sh
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
+
+1. workflow นี้ trigger เมื่อไร jobs รันในลำดับใด
+2. job `audit` เป็น security check ประเภทไหน (SAST / SCA / DAST)
+3. pipeline นี้เป็น Continuous Delivery หรือ Continuous Deployment เพราะอะไร
+4. มีปัญหาด้าน security ตรงไหน
+
+<Ans>
+
+1. เมื่อ **push เข้า branch main** · `test` กับ `audit` **รันขนานกัน** · `deploy` รอให้ทั้งสองผ่านก่อน (`needs:`)
+2. **SCA** — ตรวจ dependencies (direct + transitive จาก lockfile) ว่ามี CVE
+3. **Continuous Deployment** — ผ่าน checks แล้ว deploy อัตโนมัติ ไม่มีคนกดอนุมัติ (ถ้าเป็น Delivery ต้องมี manual approval เช่น environment protection)
+4. step `echo` **พิมพ์ token ลง log** — ห้ามทำ (แม้ GitHub จะพยายาม mask) ให้ส่งผ่าน `env:` เฉพาะ step ที่ใช้แบบ step ถัดไป · ดีกว่านั้นคือใช้ **short-lived credentials ผ่าน OIDC** แทน token อายุยาว · ส่วน `permissions: contents: read` ดีแล้ว (least privilege)
+
+</Ans>
+</Q>
+
+<Q n={18} kind="คำนวณ" ch="devsecops" pts={2}>
+
+1. เดือนนี้ทีม deploy ขึ้น production **40 ครั้ง** ต้อง rollback หรือ hotfix **6 ครั้ง** — change fail rate เท่าไร เป็น DORA metric ด้าน throughput หรือ instability และยกตัวอย่าง metric ด้าน throughput อีก 1 ตัว
+2. developer เผลอ push AWS access key ขึ้น repo ควรทำอะไรบ้าง และ "SAST รายงานว่าไม่พบปัญหา = ระบบปลอดภัย" ถูกไหม
+
+<Ans>
+
+1. change fail rate = 6 / 40 = **15%** → ด้าน **instability** · throughput เช่น **deployment frequency** (40 ครั้ง/เดือน), **change lead time**, failed deployment recovery time
+2. **revoke/rotate key ทันที** (ถือว่ารั่วแล้ว แม้ลบ commit) → ตรวจ log ว่าถูกใช้ไหม → ลบออกจาก history → เปิด **secret scanning** ที่ pre-commit/PR ให้ block merge · "ไม่พบปัญหา = ปลอดภัย" **ผิด** — เป็นแค่หลักฐานในขอบเขตที่เครื่องมือตรวจได้
+
+</Ans>
+</Q>
+
+## Maintenance + SCM/SQA + Standards (6 คะแนน)
+
+<Q n={19} kind="จับคู่" ch="maintenance" pts={2} past>
+
+จับคู่งานกับ maintenance type (Corrective / Adaptive / Perfective / Preventive)
+
+1. ย้ายจาก MySQL 5.7 ไป 8.0 เพราะเวอร์ชันเก่าหมด support
+2. เพิ่ม unit test และ refactor module ที่อ่านยาก
+3. ผู้ใช้แจ้งว่าใบเสร็จคำนวณ VAT ผิด
+4. เพิ่ม timeout และ fault handling ก่อนที่จะเกิดระบบล่ม
+
+<Ans>
+
+1. **Adaptive** (ปรับตาม environment ใหม่) · 2. **Perfective** (ปรับ maintainability — ใช้เวลามากสุด ~50%) · 3. **Corrective** (แก้ปัญหาที่เจอหลังส่งมอบ) · 4. **Preventive** (แก้ fault ก่อนกลายเป็น failure)
+
+</Ans>
+</Q>
+
+<Q n={20} kind="คำนวณ" ch="scm-sqa" pts={2}>
+
+ก่อนส่งมอบทีมเจอ error **120** ตัว หลังส่งมอบผู้ใช้เจอ defect อีก **30** ตัว · ระบบมี MTTF = 720 ชม. และ MTTR = 8 ชม.
+
+1. หา DRE, MTBF และ availability
+2. การทำ FTR เป็นงานของ QA หรือ QC ส่วนการ test หา bug ในตัวโปรแกรมล่ะ
+
+<Ans>
+
+1. DRE = 120 / (120 + 30) = **0.8** · MTBF = 720 + 8 = **728 ชม.** · Availability = 720 / 728 × 100% ≈ **98.90%**
+2. FTR/review/audit process = **QA** (เน้น process, proactive ป้องกัน defect) · testing หา bug ในตัว product = **QC** (reactive)
+
+</Ans>
+</Q>
+
+<Q n={21} kind="เขียน" ch="standards" pts={2} past>
+
+1. เรียงลำดับ activity ของ **SI process** ใน ISO/IEC 29110: Construction, Initiation, Product Delivery, Requirements Analysis, Integration and Tests, Architectural and Detailed Design
+2. practice หนึ่งทำได้ประมาณ 70% ได้ rating อะไร คิดเป็นคะแนนเท่าไร
+
+<Ans>
+
+1. **Initiation → Requirements Analysis → Architectural and Detailed Design → Construction → Integration and Tests → Product Delivery**
+2. \>50–90% = **LI (Largely Implemented) = 0.7**
+
+</Ans>
+</Q>
+
+<div className="practice-divider">ตอนที่ 3 — ช้อยส์รวมทุกบท (กดตอบแล้วรู้ผลทันที)</div>
+
+## ช้อยส์รวม
+
+<QuizSet id="mock" />
+
+<Tip title="หลังทำเสร็จ">
+
+รวมคะแนนตอนที่ 1–2 เอง (เต็ม 60) · ข้อที่ผิดให้กดป้าย **บท N** บนการ์ดไปอ่านสรุปของบทนั้น · บท 12 + 14 + 15 มีน้ำหนักมากสุด (19 คะแนน) ถ้าได้ต่ำกว่าครึ่งให้กลับไปทำโจทย์ท้ายบทเหล่านั้นให้ครบก่อน
+
+</Tip>

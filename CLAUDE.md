@@ -49,6 +49,7 @@ React 19 + Vite 8 + TypeScript + MDX (`remark-math` + `rehype-katex`) + `vite-pl
 ```
 src/site.config.ts                  ⚙️ ชื่อเว็บ, ธีม (สีดำ/แดง/เขียว), CHAPTERS (overview + 10 บท), floatingPanel = สูตรลัด
 src/chapters/00-overview/           หน้าภาพรวม: ตารางคะแนน + แนวข้อสอบ + <QuizOverview />
+src/chapters/01-mock/               Mock Exam รวมทุกบท (<Q ch="testing" pts={3}> = ป้ายบท + คะแนน) + mcq.ts set 'mock'
 src/chapters/NN-xxx/content.mdx     สรุป + โจทย์ข้อเขียนของแต่ละบท
 src/chapters/NN-xxx/mcq.ts          ช้อยส์ของบทนั้น
 src/chapters/quiz/questions.ts      รวม mcq ทุกบทให้ Quiz · quiz/mc.ts = makeSet()
