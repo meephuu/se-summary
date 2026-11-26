@@ -23,7 +23,7 @@
 | SE-final-exam-note-from-lastyear.pdf (27 หน้า) | โน้ตข้อสอบปีก่อนของรุ่นพี่ (CP + CEDT) | โจทย์ที่ติดป้าย "แนวปีก่อน" |
 | artifacts บท 17–19 | สรุป SCM, SQA, ISO/IEC 29110 | บท 17 (+SQA), 19 |
 
-**ขอบเขตและคะแนน:** บท 8 Design 3% + Bad Smell 1% · 9 Testing 4% · 10 UI 3% · 13 Arch & NFRs 3% · 14 Security 8% · 12 + 15 Deploy/DevOps/DevSecOps รวม 8% · 16, 17, 19 บทละ 1% (บท 18 SQA ไม่มีในตาราง เจ้าของให้รวมไว้กับบท 17)
+**ขอบเขตและคะแนน:** บท 8 Design 3% + Bad Smell 1% · 9 Testing 4% · 10 UI 3% · 13 Arch & NFRs 3% · **12 Deploy + 14 Security + 15 DevOps/DevSecOps รวมกัน 8%** (ไม่ใช่บท 14 อย่างเดียว 8% — SE-Summary หน้าแรกเขียน "sum 8%" ทั้งสองแถว) · 16, 17, 19 บทละ 1% (บท 18 SQA ไม่มีในตาราง เจ้าของให้รวมไว้กับบท 17)
 **กติกาสอบ:** ข้อสอบจริงเป็นข้อเขียน (เว็บนี้ผสมข้อเขียน/วาด + ช้อยส์)
 **ข้อสอบเก่าเน้น:** Docker (image/container, port, compose, Dockerfile cache, multi-stage), security (cookie, XSS, password/Argon2, OAuth/OIDC/SSO/Casbin), testing (coverage, cyclomatic, ECP/BVA, decision table, stub/driver), GitHub Actions YAML
 

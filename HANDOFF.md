@@ -10,10 +10,10 @@
 | 8 | `design` | Software Design + Bad Smell | 3% + 1% | 8 | 9 | component diagram | ✅ |
 | 9 | `testing` | Software Testing | 4% | 7 | 12 | CFG | ✅ |
 | 10 | `ui` | UI Design | 3% | 4 | 8 | WND, form layout | ✅ |
-| 12 | `deploy` | Deploy & Docker | รวม 8% กับ 15 | 6 | 10 | – | ✅ |
+| 12 | `deploy` | Deploy & Docker | 12+14+15 รวม 8% | 6 | 10 | – | ✅ |
 | 13 | `architecture` | Architecture & NFRs | 3% | 5 | 8 | deployment diagram ×2 | ✅ |
-| 14 | `security` | Design for Security | 8% | 7 | 12 | threat model / trust boundary | ✅ |
-| 15 | `devsecops` | DevOps, CI/CD, DevSecOps | รวม 8% กับ 12 | 5 | 10 | – | ✅ |
+| 14 | `security` | Design for Security | 12+14+15 รวม 8% | 7 | 12 | threat model / trust boundary | ✅ |
+| 15 | `devsecops` | DevOps, CI/CD, DevSecOps | 12+14+15 รวม 8% | 5 | 10 | – | ✅ |
 | 16 | `maintenance` | Software Maintenance | 1% | 2 | 4 | – | ✅ |
 | 17 | `scm-sqa` | SCM + SQA (บท 18) | 1% | 3 | 5 | – | ✅ |
 | 19 | `standards` | Software Standards | 1% | 1 | 4 | – | ✅ |
