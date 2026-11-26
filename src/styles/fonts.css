@@ -97,11 +97,3 @@
   unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC;
 }
 
-/* Kaushan Script: the hand-lettered "CH8" look of the printed summary (chapter numbers only) */
-@font-face {
-  font-family: 'Kaushan Script';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../../node_modules/@fontsource/kaushan-script/files/kaushan-script-latin-400-normal.woff2') format('woff2');
-}

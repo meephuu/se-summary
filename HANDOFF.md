@@ -24,7 +24,7 @@
 ## ตั้งค่าที่ทำแล้ว
 
 - [x] `site` (ชื่อ SE FINAL, `storagePrefix: 'se-final-2026'`) และ `<title>` ใน `index.html`
-- [x] ธีมดำ + สีประจำบทแดง/เขียวตาม SE-Summary, ฟอนต์ Kaushan Script สำหรับ "CH8" และหัวข้อ
+- [x] ธีมดำ + สีประจำบทแดง/เขียวตาม SE-Summary
 - [x] ลบบทตัวอย่าง, widget สถิติ (NormalArea, CLTSimulator, populations), ตาราง z/t/χ²
 - [x] หน้า quiz แยกเป็นช้อยส์ท้ายแต่ละบท (`mcq.ts`) + หน้า overview รวมคะแนน
 - [x] `floatingPanel` = แท็บ "สูตรลัด" (Testing, Ops/SRE, SQA)

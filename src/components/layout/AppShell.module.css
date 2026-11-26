@@ -78,9 +78,8 @@
 }
 /* optional big one-word brand (site.brand) + small kicker (site.brandSub) */
 .brandBig {
-  font-family: 'Kaushan Script', 'Google Sans', sans-serif;
-  font-weight: 400;
-  font-size: 34px;
+  font-weight: 700;
+  font-size: 30px;
   line-height: 1.1;
   letter-spacing: 0.01em;
   padding-right: 40px;

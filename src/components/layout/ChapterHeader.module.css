@@ -21,11 +21,10 @@
   gap: 18px;
 }
 .num {
-  font-family: 'Kaushan Script', 'Google Sans', sans-serif;
-  font-size: 96px;
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
   color: var(--accent);
   text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
   flex: none;

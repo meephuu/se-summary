@@ -38,7 +38,7 @@
 - โจทย์วาด: เฉลยเป็น `<Diagram>` + บอกว่า "ต้องมีอะไร" · วาด CFG ด้วย `shape: 'circle'`, deployment node ด้วย `shape: 'node3d'`, trust boundary ด้วย `groups`
 - ตรวจ diagram ในเบราว์เซอร์ทุกครั้ง (label ชนกล่องง่าย → ใช้ `labelOffset` และเว้นระยะ node ≥ 150px)
 - ช้อยส์: ใช้ `makeSet(id, 'บท N · ชื่อ', topic, [...])` จาก `src/chapters/quiz/mc.ts` · `q`/`explain` เป็น HTML (ใช้ `&lt;` แทน `<`) · `answer` index เริ่ม 0 · ใส่ `explain` ทุกข้อที่ไม่ชัดเอง · set id **ต้องตรงกับ chapter id** (หน้า overview ลิงก์ไปบทด้วย id นี้)
-- ธีม: พื้นดำ `#0c0c0c` · บทแดง `#ef5d3e` (8, 10, 13, 14, 17) / บทเขียว `#9cdc8c` (9, 12, 15, 16, 19) ตามสีใน SE-Summary · เลขบท "CH8" และหัวข้อ `##` ใช้ Kaushan Script · `**ตัวหนา**` = ไฮไลต์ปากกาเน้น
+- ธีม: พื้นดำ `#0c0c0c` · บทแดง `#ef5d3e` (8, 10, 13, 14, 17) / บทเขียว `#9cdc8c` (9, 12, 15, 16, 19) ตามสีใน SE-Summary · เลขบท "CH8" และหัวข้อ `##` ใช้ Google Sans ตัวหนา (เจ้าของไม่ชอบฟอนต์ลายมือ — อย่าใช้) · `**ตัวหนา**` = ไฮไลต์ปากกาเน้น
 - ภาษาไทย ศัพท์เทคนิคเป็นอังกฤษ · `##` มีเลขและสารบัญอัตโนมัติ ห้ามใส่เลขเอง
 - รายละเอียด component: `docs/components.md`
 
@@ -55,9 +55,9 @@ src/chapters/quiz/questions.ts      รวม mcq ทุกบทให้ Quiz 
 src/components/content/             Callout, Solution, Compare, Figure, Diagram, Question (Q/Ans), mdxComponents.ts ← ลงทะเบียน component ให้ MDX
 src/components/quiz/Quiz.tsx        QuizOverview, QuizSet (มีช่อง explain, ลิงก์ไปหน้าบท)
 src/components/panel/formulaTabs.tsx แท็บสูตรลัด: Testing / Ops-SRE / SQA + เครื่องคิดเลข
-src/components/layout/              AppShell (brand สคริปต์แดง), ChapterHeader ("CH8"), …
+src/components/layout/              AppShell (brand ตัวหนาสีแดง), ChapterHeader ("CH8"), …
 src/styles/global.css               ท้ายไฟล์ = สไตล์ของเว็บนี้ (highlight, h2, diagram, pre, practice-divider, past-tag)
-src/styles/fonts.css                Google Sans + Kaushan Script (@fontsource/kaushan-script)
+src/styles/fonts.css                Google Sans (ไทย/อังกฤษ/กรีก)
 ```
 
 - เพิ่มบท: สร้าง `src/chapters/NN-xxx/content.mdx` + `mcq.ts` → เพิ่มใน `CHAPTERS` และ `src/chapters/quiz/questions.ts`

@@ -107,9 +107,8 @@ code {
   border-radius: 2px;
 }
 .prose h2 {
-  font-family: 'Kaushan Script', 'Google Sans', sans-serif;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--accent);
 }
 /* <Diagram> */
