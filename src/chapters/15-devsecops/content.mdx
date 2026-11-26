@@ -1,0 +1,173 @@
+## DevOps + CALMS
+
+- **DevOps** = remove silos ให้ Dev กับ Ops รับผิดชอบการส่งมอบและดูแลระบบร่วมกัน
+- Phases (วน loop): Plan → Code → Build → Test → Release → Deploy → Operate → Monitor → (feedback) Plan
+- **CALMS** (ประเมินการนำ DevOps ไปใช้): **C**ulture · **A**utomation · **L**ean (change เล็ก ตอบสนองเร็ว) · **M**easurement · **S**haring (runbooks, lessons learned)
+- ความท้าทายในองค์กร: เปลี่ยนวัฒนธรรม/ทีมไม่ยอมแชร์ความรับผิดชอบ, ทักษะและเครื่องมือใหม่, legacy system, ความปลอดภัยของ pipeline
+
+## CI / Continuous Delivery / Continuous Deployment
+
+| คำ | ทำอะไร | ขึ้น production |
+|---|---|---|
+| **CI** | รวม change เล็ก ๆ บ่อย ๆ + build, lint, test อัตโนมัติทุก PR | ยังไม่ deploy |
+| **Continuous Delivery** | artifact **พร้อม deploy เสมอ** | **คนที่มีสิทธิ์กดอนุมัติ** |
+| **Continuous Deployment** | ทุก change ที่ผ่าน checks | **deploy อัตโนมัติ** |
+
+"CD" กำกวม — ถ้าโจทย์พูดถึงการ "พร้อม release ให้คนกด" = **Delivery** · Jenkins / GitHub Actions / GitLab CI = เครื่องมือ delivery automation
+
+**DORA metrics** — Throughput: **change lead time** (commit → production), **deployment frequency**, **failed deployment recovery time** · Instability: **change fail rate** (% deploy ที่ต้อง hotfix), deployment rework rate → ดูทั้ง 5 ตัวพร้อมกัน
+
+## GitHub Actions
+
+| คำ | คืออะไร |
+|---|---|
+| **Workflow** | ไฟล์ YAML ใน **`.github/workflows/`** |
+| **Event** | สิ่งที่ trigger (`on: push`, `pull_request`) |
+| **Job** | กลุ่ม steps ที่รันบน runner เดียว (รอ job อื่นด้วย `needs:`) |
+| **Runner** | เครื่องที่รัน job (`runs-on: ubuntu-latest`) |
+| **Step** | แต่ละขั้น รันตามลำดับ ทุก step ต้องผ่าน job ถึงผ่าน |
+| **Action** | งานสำเร็จรูปเรียกด้วย **`uses:`** (หาได้จาก **GitHub Marketplace**) |
+
+finding จะ block merge ได้ต่อเมื่อตั้ง **required checks** (branch protection / repository rules)
+
+## DevSecOps + Security gates
+
+- DevSecOps = ตัดสินใจด้าน security **ตลอด**การส่งมอบ ไม่ใช่ตรวจตอนท้าย · **shift left** = ย้าย check มาต้น pipeline
+
+| Stage | Check | Tools | ไม่ผ่าน |
+|---|---|---|---|
+| Pre-commit | secret scanning, lint | git-secrets, pre-commit | กัน commit |
+| Commit / PR | **SAST** + review | SonarQube, Semgrep, CodeQL | block merge |
+| Build | **SCA** (dependencies) | Snyk, OWASP Dependency-Check | fail build |
+| Artifact | **container scan**, SBOM, provenance | Trivy, Clair | block push |
+| Pre-deploy | **IaC scan**, **DAST** | Checkov, OWASP ZAP | หยุด deploy |
+| Production | runtime monitoring | **WAF, RASP, SIEM** | alert / block |
+
+- **SAST** = ตรวจ source code โดยไม่รันแอป · **SCA** = ตรวจ components ภายนอก (direct + transitive จาก lockfile, ต้อง scan เป็นระยะเพราะ CVE ใหม่ออกได้แม้โค้ดไม่เปลี่ยน) · **DAST** = ตรวจแอปที่**รันอยู่**จากภายนอก (ZAP baseline = passive, active scan เฉพาะ env ที่อนุญาต)
+- รายงานไม่พบปัญหา ≠ ปลอดภัย (แค่หลักฐานในขอบเขตที่เครื่องมือตรวจได้)
+- จัดการ finding: **Validate → Prioritize → Assign → Resolve** · commit credential → block merge + **revoke/rotate ทันที**
+- ปกป้อง pipeline: least privilege `permissions:`, แยก untrusted PR จาก secrets, cloud deploy ใช้ **short-lived credentials ผ่าน OIDC**, ห้ามพิมพ์ token ลง log
+
+<div className="practice-divider">โจทย์ท้ายบท 15</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} kind="เขียน" past>
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+  lint:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm run lint
+```
+
+ระบุ **event**, **jobs**, **runner**, จำนวน **steps** ของแต่ละ job และ **actions** ที่ใช้ · ไฟล์นี้ต้องเก็บไว้ที่ไหน
+
+<Ans>
+
+- Event: **`push`** และ **`pull_request`** (ที่ branch main)
+- Jobs: **`test`** และ **`lint`** (2 jobs รันขนานกันเพราะไม่มี `needs:`)
+- Runner: `ubuntu-latest` (test), `windows-latest` (lint)
+- Steps: test = **4 steps**, lint = **2 steps**
+- Actions (`uses:`): `actions/checkout@v4`, `actions/setup-node@v4` · ส่วน `run:` เป็นคำสั่ง shell ไม่ใช่ action
+- เก็บที่ **`.github/workflows/ci.yml`**
+
+</Ans>
+</Q>
+
+<Q n={2} kind="เขียน" past>
+
+ยกตัวอย่าง **DORA metrics** 2 ตัว พร้อมอธิบาย และบอกว่าวัดด้าน throughput หรือ instability
+
+<Ans>
+
+เลือก 2 จาก:
+
+- **Change lead time** (throughput) — เวลาตั้งแต่ commit จนอยู่ใน production
+- **Deployment frequency** (throughput) — deploy ขึ้น production บ่อยแค่ไหน
+- **Failed deployment recovery time / MTTR** (throughput) — กู้ระบบหลัง deploy พังได้เร็วแค่ไหน
+- **Change fail rate** (instability) — % ของ deploy ที่ต้อง hotfix/rollback
+- **Deployment rework rate** (instability) — % deploy นอกแผนที่เกิดจาก incident
+
+</Ans>
+</Q>
+
+<Q n={3} kind="แก้โค้ด">
+
+เขียน GitHub Actions workflow: ทุก pull request เข้า `main` ให้ติดตั้ง dependency, รัน test, รัน SAST ด้วย Semgrep และตั้ง permission ให้น้อยที่สุด
+
+<Ans>
+
+```yaml
+name: PR checks
+on:
+  pull_request:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run semgrep scan --config auto --error
+```
+
+แล้วตั้ง **required checks** ใน branch protection ให้ทั้งสอง job ต้องผ่านก่อน merge
+
+</Ans>
+</Q>
+
+<Q n={4} kind="จับคู่">
+
+จับคู่สถานการณ์กับ check/gate: (ก) dependency `lodash` มี CVE ใหม่ (ข) โค้ดต่อ string เป็น SQL (ค) image มี OpenSSL เก่า (ง) Terraform เปิด bucket เป็น public (จ) endpoint บน staging เปิดเผยข้อมูลเมื่อยิง request จริง (ฉ) dev เผลอ commit API key
+
+<Ans>
+
+(ก) **SCA** · (ข) **SAST** · (ค) **container/artifact scan** (Trivy) · (ง) **IaC scan** (Checkov) · (จ) **DAST** (ZAP) · (ฉ) **secret scanning** ที่ pre-commit/commit → block + revoke/rotate key ทันที
+
+</Ans>
+</Q>
+
+<Q n={5} kind="เขียน" past>
+
+อะไรคือความท้าทายของการนำ DevOps มาใช้ในองค์กร (ตอบ 3 ข้อ)
+
+<Ans>
+
+- **Culture**: เปลี่ยนจากทีมแยก (dev/ops โทษกัน) เป็นรับผิดชอบร่วม — ยากที่สุด
+- ทักษะ/เครื่องมือใหม่ต้องฝึก (automation, IaC, monitoring) และต้นทุนเริ่มต้น
+- Legacy system และ process เดิม (approval หลายชั้น) ไม่รองรับการ deploy บ่อย
+- Security/compliance ของ pipeline และการวัดผล (ต้องมี metrics เช่น DORA)
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="devsecops" />

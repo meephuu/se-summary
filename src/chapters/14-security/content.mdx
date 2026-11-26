@@ -1,0 +1,200 @@
+## หลักการออกแบบ + Threat modeling
+
+- Design for security = กำหนด security requirements, **trust boundary** (จุดที่ข้อมูล/สิทธิ์ข้ามขอบเขต ต้องตรวจความเชื่อถือ), abuse cases + negative tests → DevSecOps (บท 15) เอาไปตรวจใน pipeline
+- Threat modeling 3 คำถาม: **สร้างอะไร?** (assets, actors, data flows, trust boundaries) · **อะไรผิดพลาดได้?** (abuse cases) · **จะป้องกัน/ตรวจอย่างไร?** (control, owner, acceptance test)
+- หลัก 3 ข้อ: **secure defaults** (private, deny by default) · **least privilege** · **complete mediation** (ตรวจสิทธิ์ทุก action ทุก resource)
+- Whitelist (allowlist) **ถ้าทำได้ให้ทำก่อน** ทำไม่ได้ค่อย blacklist
+
+**OWASP Top 10 (2025)**: A01 Broken Access Control · A02 Security Misconfiguration · A03 Supply Chain · A04 Cryptographic Failures · A05 **Injection** · A06 Insecure Design · A07 Authentication Failures · A08 Integrity Failures · A09 Logging & Alerting · A10 Mishandling of Exceptional Conditions
+
+## Authentication vs Authorization
+
+| | Authentication | Authorization |
+|---|---|---|
+| ถาม | **คุณเป็นใคร?** | **คุณทำอะไรได้?** |
+| ตัวอย่าง | login, SSO, MFA | A อ่านได้เฉพาะงานของ A |
+
+- login ผ่าน ≠ มีสิทธิ์ทุก resource → **IDOR** (`/profile?id=1002` ดูของคนอื่น) = A01 Broken Access Control · ตรวจ ownership **ที่ server ทุก request** (ซ่อนปุ่ม/ใช้ UUID ไม่ใช่ authZ)
+- Password: ยาว (**≥ 12**) แต่ไม่ยาวเกินจน DoS, blocklist รหัสที่รั่ว, ไม่บังคับเปลี่ยนตามรอบโดยไม่มีเหตุ, รองรับ password manager · **MFA** = รู้ (password) + มี (OTP) + เป็น (fingerprint)
+- RBAC (role) · ABAC (attribute) · ReBAC (relationship)
+
+| ชื่อ | เป็นอะไร | ใช้ทำ |
+|---|---|---|
+| **OAuth 2.0** | **protocol / framework** | **Authorization** (access token ให้ third party เข้าถึงข้อมูลโดยไม่รู้ password) |
+| **OpenID Connect (OIDC)** | protocol บน OAuth 2.0 | **Authentication** (เพิ่ม **ID token** เป็น JWT บอกว่า user คือใคร) |
+| **SSO** | authentication **scheme** | login ครั้งเดียวใช้ได้หลายบริการ |
+| **Casbin** | **library** | **Authorization** (ACL, RBAC, ABAC) |
+
+- **JWT** = Header.Payload.Signature · payload เป็น **Base64Url-encoded ไม่ใช่ encrypted** (อ่านได้ แต่แก้แล้ว signature ไม่ตรง) · ต้องตรวจ signature, alg, issuer, audience, exp · logout ไม่ได้ทำให้ token ตาย → อายุสั้น + revoke refresh token
+
+## Session, Cookie, HTTPS, Password storage
+
+- Session ID สร้างด้วย CSPRNG ไม่ใส่ใน URL/log · rotate เมื่อ login/เพิ่มสิทธิ์ · idle + absolute timeout ที่ server · ลบ cookie ฝั่ง browser ≠ ยกเลิก credential ที่ server
+
+| Cookie attribute | ทำอะไร |
+|---|---|
+| `Secure` | ส่งเฉพาะ **HTTPS** |
+| `HttpOnly` | **JavaScript อ่าน cookie ไม่ได้** (แต่ XSS ยังสั่งงานแทนได้) |
+| `SameSite` | จำกัดการส่งแบบ cross-site (ช่วยกัน CSRF) |
+| `Domain` / `Path` | host ที่ cookie จะถูกส่งไป (Path ไม่ใช่ security boundary) |
+
+- Cache-Control: `no-cache` = revalidate ก่อนใช้ cache · `no-store` = ห้ามเก็บ · `must-revalidate` = ใช้ได้ถ้ายังไม่เกิน max-age ไม่งั้นต้อง revalidate
+- HTTPS ทุกหน้า + **HSTS** (บังคับ browser ใช้ HTTPS เสมอ) · HTTPS กันระหว่างทาง แต่ไม่กันคนที่อ่าน DB ได้
+- **Password storage = hash + salt + cost** → **Argon2id** (หรือ scrypt / bcrypt) · random salt ต่อ password (salt ไม่ใช่ความลับ, pepper ต้องเก็บแยก) · MD5/SHA-256 เปล่า ๆ **ไม่ใช่** password hashing
+
+## Injection และการโจมตีผ่าน browser
+
+- **SQL injection** → แยก code กับ data ด้วย **parameter binding** · stored procedure กันได้**ก็ต่อเมื่อไม่มี string concatenation ใน SP และใช้ parameter binding** · validation อย่างเดียวไม่พอ
+- **XSS** = untrusted data กลายเป็น script ใน origin ของแอป → **escape / contextual output encoding**, `textContent` แทน `innerHTML`, sanitizer สำหรับ rich text, **CSP** เสริม
+  - **Reflected**: script อยู่ใน URL/request สะท้อนกลับมาใน response (หลอกให้คลิกลิงก์) · **Stored/Persistent**: script ถูกเก็บใน server แล้วแสดงให้ทุกคน · DOM-based
+- **HTTP Parameter Pollution**: ส่ง parameter ชื่อซ้ำ (`?id=1&id=2`) ให้ระบบแต่ละชั้นตีความต่างกัน
+
+| ช่องโหว่ | ใครทำสิ่งที่ไม่ตั้งใจ | Control หลัก |
+|---|---|---|
+| XSS | browser รัน script ใน origin ของแอป | safe sinks, encoding, sanitization, CSP |
+| CSRF | browser ส่ง request ที่ผู้ใช้ไม่ตั้งใจ (แนบ cookie อัตโนมัติ) | CSRF token, ตรวจ origin, SameSite |
+| SSRF | server ไป fetch URL ปลายทางที่ไม่ควร | จำกัด scheme/destination, ตรวจทุก redirect, ปิด egress |
+
+- **CORS ไม่ใช่ firewall** — แค่ browser คุมการอ่าน response ข้าม origin
+- File upload: allowlist ชนิด/ขนาด/content, เก็บนอก executable path, ตั้งชื่อเอง · rate limit
+- Exceptional conditions (A10): authZ service timeout → **fail closed** (ปฏิเสธ) ไม่ใช่ fail open · ไม่โชว์ stack trace
+- Security events: log login failures, access denied, การเปลี่ยนสิทธิ์ (**ไม่ log password/token**) · defense in depth
+
+<div className="practice-divider">โจทย์ท้ายบท 14 — 8% ของคะแนน และรุ่นพี่จดมาเยอะที่สุด</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} past>
+
+**Reflected XSS** กับ **Persistent (stored) XSS** ต่างกันอย่างไร "แฮกเกอร์ส่งลิงก์แปลก ๆ มาทาง SMS" เป็นแบบไหน และ escape character สำคัญอย่างไร
+
+<Ans>
+
+- **Reflected**: script ฝังมากับ URL/request ที่ส่งให้เหยื่อ server สะท้อนค่ากลับมาใน response ทันที (ไม่ได้เก็บ) → ลิงก์ทาง SMS = **reflected XSS**
+- **Persistent/Stored**: script ถูกเก็บใน server (เช่นในคอมเมนต์) แล้วรันกับทุกคนที่เปิดหน้านั้น
+- Escape/encoding ทำให้ข้อมูลถูกแสดงเป็น **ข้อความ** ไม่ใช่โค้ด ถ้าไม่ escape ผู้โจมตีรัน script ใน origin ของเราได้ (ขโมยข้อมูลหน้า, สั่ง request แทนผู้ใช้, redirect ไปเว็บอื่น)
+
+</Ans>
+</Q>
+
+<Q n={2} kind="แก้โค้ด" past>
+
+แก้ให้ cookie นี้ปลอดภัย และบอกว่าแต่ละ option ป้องกันอะไร
+
+```http
+Set-Cookie: session=abc123
+```
+
+<Ans>
+
+```http
+Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=1800
+```
+
+- `Secure` — ส่งเฉพาะผ่าน HTTPS
+- `HttpOnly` — JavaScript อ่าน cookie ไม่ได้ (ลดผลของ XSS ที่ขโมย session)
+- `SameSite=Lax` — ไม่แนบ cookie กับ request cross-site ส่วนใหญ่ (ช่วยกัน CSRF)
+- `Max-Age` — session มีอายุ (ต้องมี timeout ฝั่ง server ด้วย)
+
+</Ans>
+</Q>
+
+<Q n={3} kind="แก้โค้ด" past>
+
+โค้ดนี้มีช่องโหว่อะไร แก้อย่างไร · และ "ใช้ stored procedure แล้วกัน SQL injection ได้แน่นอน" ถูกไหม
+
+```python
+sql = "SELECT * FROM submissions WHERE id=" + submission_id
+cursor.execute(sql)
+```
+
+<Ans>
+
+**SQL injection** — เอา input ต่อเป็นคำสั่ง SQL ตรง ๆ แก้ด้วย parameter binding
+
+```python
+cursor.execute("SELECT * FROM submissions WHERE id=?", (submission_id,))
+```
+
+"SP กัน SQLi ได้แน่นอน" **ผิด** — จะกันได้ก็ต่อเมื่อ**ไม่มี string concatenation ใน SP** และ**มี parameter binding**
+
+</Ans>
+</Q>
+
+<Q n={4} past>
+
+ควรเก็บ password ใน database อย่างไร ทำไมต้องมี salt และนโยบายความยาว password ควรเป็นอย่างไร
+
+<Ans>
+
+- เก็บเป็น **hash + salt + cost** ด้วย password hashing ที่ช้าโดยตั้งใจ — OWASP แนะนำ **Argon2id** (หรือ scrypt, bcrypt) ผ่าน library ที่ดูแลแล้ว
+- **salt** สุ่มต่อ password → คนใช้ password เดียวกันได้ hash ต่างกัน, กัน rainbow table และใช้ผลคำนวณซ้ำข้ามบัญชีไม่ได้ (salt ไม่ต้องเป็นความลับ)
+- เก็บ algorithm/parameters ไว้กับ hash เพื่อเปลี่ยน cost ภายหลัง · MD5/SHA-256 อย่างเดียวไม่พอ
+- ความยาว **อย่างน้อย 12** ตัว (ผสมตัวอักษร ตัวเลข อักขระพิเศษ) แต่**ไม่ยาวเกินไป** เพราะ hash ช้าโดยตั้งใจ อาจกลายเป็นเป้า DoS
+
+</Ans>
+</Q>
+
+<Q n={5} kind="เขียน">
+
+ผู้ใช้ A login แล้วแก้ URL จาก `/profile?id=1001` เป็น `/profile?id=1002` แล้วเห็นโปรไฟล์คนอื่น — ปัญหาอยู่ที่ authentication หรือ authorization, ตรงกับ OWASP ข้อไหน, แก้และเขียน negative test อย่างไร
+
+<Ans>
+
+- Authentication ผ่านแล้ว ปัญหาอยู่ที่ **authorization** → **A01 Broken Access Control** แบบ **IDOR** (ถ้าผ่าน API = API1 BOLA)
+- แก้: server ตรวจ **ownership/สิทธิ์ทุก request** ก่อนคืนข้อมูล (deny by default) ไม่พึ่งการซ่อนปุ่มหรือ id ที่เดายาก
+- Negative test: login เป็น A แล้วขอ resource ของ B ทั้งผ่าน UI และ direct URL ต้องได้ **403/404**
+
+</Ans>
+</Q>
+
+<Q n={6} kind="จับคู่" past>
+
+จับคู่ OAuth 2.0, OpenID Connect, SSO, Casbin กับ "protocol / scheme / library" และ "authentication / authorization"
+
+<Ans>
+
+| | ประเภท | ทำหน้าที่ |
+|---|---|---|
+| OAuth 2.0 | protocol | **Authorization** |
+| OpenID Connect | protocol (บน OAuth 2.0) | **Authentication** |
+| SSO | scheme | **Authentication** |
+| Casbin | library | **Authorization** |
+
+</Ans>
+</Q>
+
+<Q n={7} kind="วาด">
+
+ทำ threat modeling ฟีเจอร์ "นิสิตอัปโหลดไฟล์งานส่ง อาจารย์ดาวน์โหลดมาตรวจ" — วาด data flow พร้อม trust boundary และตอบ 3 คำถามของ threat modeling
+
+<Ans>
+
+<Diagram
+  width={720}
+  height={200}
+  groups={[{ x: 270, y: 14, w: 440, h: 172, label: 'Trust boundary: server ของมหาวิทยาลัย', dashed: true }]}
+  nodes={[
+    { id: 'u', x: 80, y: 110, label: 'นิสิต / อาจารย์\n(browser)', w: 140, h: 56, tone: 'muted' },
+    { id: 'api', x: 400, y: 110, label: 'Upload / Download API', w: 170, h: 46, tone: 'accent' },
+    { id: 'st', x: 620, y: 70, label: 'Private storage', w: 140, h: 40 },
+    { id: 'db', x: 620, y: 150, label: 'DB (เจ้าของไฟล์)', w: 140, h: 40 },
+  ]}
+  edges={[
+    { from: 'u', to: 'api', label: 'HTTPS + session', labelOffset: -14, arrow: 'both' },
+    { from: 'api', to: 'st', arrow: 'both' },
+    { from: 'api', to: 'db', arrow: 'both' },
+  ]}
+  caption="เส้นประ = trust boundary: ทุกอย่างที่เข้ามาจาก browser ต้องตรวจ"
+/>
+
+1. **สร้างอะไร**: asset = ไฟล์งาน + คะแนน · actor = นิสิต, อาจารย์, ผู้ไม่หวังดี · data flow ข้าม boundary ที่ API
+2. **อะไรผิดพลาดได้ (abuse case)**: นิสิตดาวน์โหลดงานคนอื่น (IDOR), อัปไฟล์ executable/ใหญ่ผิดปกติ, ส่งหลัง deadline, ดาวน์โหลดผ่าน direct URL
+3. **ป้องกัน/ตรวจ**: ตรวจ session + ownership ทุกครั้ง, private storage + URL อายุสั้น, allowlist ชนิด/ขนาดไฟล์, rate limit, log access denied · negative test: A ขอไฟล์ของ B → ไม่ได้
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="security" />

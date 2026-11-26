@@ -1,0 +1,259 @@
+## ภาพรวม Design
+
+- **Design = แปลง WHAT → HOW**: เอา analysis model (ระบบทำอะไร) มาเป็น design model (สร้างด้วยโครงสร้างข้อมูลและ component อะไร)
+- **Architectural design** (high level) → subsystem, component diagram, deployment diagram
+- **Detailed / object design** (low level) → class diagram + sequence diagram ละเอียดพอเขียนโค้ดได้ทันที
+- Design principles → design patterns → good design ("-ilities": maintainability, extensibility, scalability, testability, reusability)
+
+## Coupling ↓ & Cohesion ↑
+
+<Def title="จำให้ขึ้นใจ">
+
+**Coupling** = dependency **ระหว่าง** subsystem/module → ควร **น้อย** (loosely coupled)
+**Cohesion** = dependency **ภายใน** subsystem เดียว ส่วนต่าง ๆ ทำงานร่วมกันแน่นแค่ไหน → ควร **มาก**
+
+</Def>
+
+<Compare>
+<CompareItem title="Coupling 5 แบบ (แย่ → ดี)">
+
+1. **Content** – เข้าไปแก้/อ่านข้างใน module อื่นตรง ๆ
+2. **Common** – ใช้ global data ร่วมกัน
+3. **Control** – ส่ง flag ไปสั่ง logic ข้างใน (`report(data, isPdf)`)
+4. **Stamp** – ส่งทั้ง structure แต่ใช้แค่บาง field
+5. **Data** – ส่งเฉพาะค่าที่ใช้ (ดีสุด)
+
+</CompareItem>
+<CompareItem title="Cohesion 7 แบบ (แย่ → ดี)">
+
+1. **Coincidental** – รวมกันโดยบังเอิญ
+2. **Logical** – ประเภทคล้ายกัน เลือกทำอันหนึ่ง
+3. **Temporal** – ทำในเวลาเดียวกัน (init)
+4. **Procedural** – ทำตามลำดับขั้น
+5. **Communicational** – ใช้ข้อมูลชุดเดียวกัน
+6. **Informational** – หลาย entry point บน data structure เดียว
+7. **Functional** – ทำหน้าที่เดียว (ดีสุด)
+
+</CompareItem>
+</Compare>
+
+## Green Software + SCI
+
+- Green software = ออกแบบ/พัฒนา/รันให้ลดผลกระทบสิ่งแวดล้อม → NFR ด้าน **sustainability**
+- GSF แบ่ง 3 ชั้น: **Principles → Patterns → Practices** · ตัวอย่างปฏิบัติ: ใช้ **push แทน poll**
+
+$$
+SCI = \frac{(E \times I) + M}{R}
+$$
+
+E = พลังงาน (kWh) · I = คาร์บอนต่อหน่วยพลังงาน (gCO₂/kWh) · M = embodied carbon ของ hardware · R = functional unit (ต่อ user, ต่อ request) → SCI เป็น **อัตรา** ไม่ใช่ผลรวม
+
+## Architectural vs Detailed Design
+
+| | Architectural (high level) | Detailed / Object (low level) |
+|---|---|---|
+| Output | subsystem + **component diagram**, **deployment diagram** | **class diagram** + **sequence diagram** |
+| เน้น | architectural style, ตอบ NFR (security → firewall, scalability → load balancer, availability → clustering) | specifying interfaces: attribute/operation, type, signature, visibility, contract |
+
+- Component diagram: **ball = provided interface**, **socket = required interface**
+- Deployment diagram: วาง **artifact** ลงบน **node** (HW) + เส้น communication
+
+| บทบาท developer | ทำอะไรกับ class | visibility |
+|---|---|---|
+| Class implementor | realize class | `-` private |
+| Class extender | สร้าง subclass | `#` protected |
+| Class user | เรียกใช้ | `+` public |
+
+**Contract**: invariant (จริงเสมอทุก instance) · precondition (class user ต้องทำให้จริงก่อนเรียก) · postcondition (implementor รับประกันหลังเรียก)
+
+## Design Patterns
+
+- Pattern = **best practice** แก้ปัญหาที่เกิดซ้ำ (GoF 1995) · 4 องค์ประกอบ: **Name, Problem, Solution, Consequences**
+- ดี: ศัพท์กลาง, reuse, ออกแบบเร็ว · เสีย: object/layer เพิ่ม ช้าลง, ใช้เกิน → **anti-pattern**
+- ตัวอย่างในสไลด์: Strategy → extensibility, Singleton → integrity, Abstract Factory, DAO, Decorator
+
+## Bad Smell & Refactoring (1%)
+
+- **Refactoring** = จัดโค้ดใหม่ **โดยไม่เปลี่ยนพฤติกรรม** · **Bad smell** = สัญญาณว่าโค้ดน่าจะมีปัญหา (ไม่มีปัญหาก็ไม่ต้อง refactor)
+- ไม่ refactor → สะสม **technical debt** · ต้องทำทีละขั้น compile + test ทุกครั้ง เพราะแก้ smell หนึ่งอาจเกิด smell ใหม่
+
+| Bad smell | แก้ด้วย |
+|---|---|
+| **Duplicated code** (อันดับ 1 ของ Fowler) | Extract Method |
+| **Long method** | Extract Method (ถ้า temp/param เยอะ → Replace Temp with Query, Introduce Parameter Object, Preserve Whole Object, Replace Method with Method Object) |
+| **Temporary variable** | Replace Temp with Query (`basePrice()`) |
+| **Long parameter list** | Replace Parameter with Method, Introduce Parameter Object |
+| **Large class** | Extract Class / Subclass / Interface (ดู comment ช่วยจับกลุ่ม) |
+| **Feature envy** | Move Method (ถ้าแค่บางส่วน → Extract Method ก่อนแล้วย้าย) |
+| Middle man | Remove Middle Man / Inline Method |
+
+<div className="practice-divider">โจทย์ท้ายบท 8 — ข้อสอบจริงเป็นข้อเขียน ลองเขียนตอบก่อนเปิดเฉลย</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} past>
+
+อธิบาย **coupling** และ **cohesion** คืออะไร การออกแบบที่ดีควรเป็นอย่างไร เพราะอะไร
+
+<Ans>
+
+- Coupling = ระดับการพึ่งพากัน**ระหว่าง** module → ควร **ต่ำ** เพราะแก้ module หนึ่งจะไม่กระทบอีก module, เทสแยกได้, reuse ง่าย
+- Cohesion = ระดับที่ส่วนประกอบ**ภายใน** module ทำงานเรื่องเดียวกัน → ควร **สูง** เพราะ module มีหน้าที่ชัด เข้าใจง่าย ดูแลง่าย
+- สรุป: **low coupling, high cohesion** (อยู่ในชั้น design principles ของพีระมิด)
+
+</Ans>
+</Q>
+
+<Q n={2} kind="เขียน">
+
+ฟังก์ชันด้านล่างมี coupling แบบไหน และควรแก้อย่างไร
+
+```js
+function generateReport(data, isPdf) {
+  if (isPdf) { /* ... สร้าง PDF ... */ }
+  else { /* ... สร้าง CSV ... */ }
+}
+```
+
+<Ans>
+
+**Control coupling** — ผู้เรียกส่ง flag `isPdf` ไปควบคุม logic ข้างใน (มักคู่กับ logical cohesion)
+
+แก้: แยกเป็นสองฟังก์ชัน `generatePdfReport(data)` และ `generateCsvReport(data)` ให้ผู้เรียกเลือกเอง
+
+</Ans>
+</Q>
+
+<Q n={3} kind="วาด">
+
+ระบบสั่งอาหารมี 3 component: **UI**, **Order**, **Payment** — UI เรียกใช้ Order ผ่าน interface `IOrder` และ Order เรียกใช้ Payment ผ่าน `IPayment` จงวาด **UML component diagram** แบบ ball-and-socket
+
+<Ans>
+
+<Diagram
+  width={760}
+  height={130}
+  nodes={[
+    { id: 'ui', x: 60, y: 75, label: 'UI', sub: '«component»', w: 100 },
+    { id: 'io', x: 215, y: 75, label: '◯ IOrder', shape: 'pill', w: 96, h: 32, tone: 'muted' },
+    { id: 'or', x: 375, y: 75, label: 'Order', sub: '«component»', w: 100 },
+    { id: 'ip', x: 535, y: 75, label: '◯ IPayment', shape: 'pill', w: 108, h: 32, tone: 'muted' },
+    { id: 'pa', x: 695, y: 75, label: 'Payment', sub: '«component»', w: 100 },
+  ]}
+  edges={[
+    { from: 'ui', to: 'io', label: 'requires', dashed: true, labelOffset: -14 },
+    { from: 'or', to: 'io', arrow: 'none', label: 'provides', labelOffset: 14 },
+    { from: 'or', to: 'ip', label: 'requires', dashed: true, labelOffset: -14 },
+    { from: 'pa', to: 'ip', arrow: 'none', label: 'provides', labelOffset: 14 },
+  ]}
+  caption="Order ให้ (provide = ball ◯) IOrder · UI ต้องการ (require = socket ⊂) IOrder · Payment provide IPayment"
+/>
+
+จุดที่ต้องมี: กล่อง «component» 3 กล่อง, **ball** ฝั่งผู้ให้ interface, **socket** ฝั่งผู้ใช้, ชื่อ interface กำกับ
+
+</Ans>
+</Q>
+
+<Q n={4} kind="คำนวณ">
+
+แอปหนึ่งใช้พลังงาน 2 kWh ต่อวัน, carbon intensity 500 gCO₂/kWh, embodied carbon ของ server คิดเป็น 200 gCO₂ ต่อวัน และมีผู้ใช้วันละ 100 คน จงหา **SCI ต่อผู้ใช้**
+
+<Ans>
+
+$SCI = \dfrac{(2 \times 500) + 200}{100} = \dfrac{1200}{100} = 12$ gCO₂ ต่อผู้ใช้ต่อวัน
+
+R (functional unit) = ผู้ใช้ จึงเทียบระหว่างระบบได้
+
+</Ans>
+</Q>
+
+<Q n={5} kind="แก้โค้ด" past>
+
+ระบุ bad smell และ refactor โค้ดนี้
+
+```java
+double basePrice = quantity * itemPrice;
+if (basePrice > 1000) return basePrice * 0.95;
+else return basePrice * 0.98;
+```
+
+<Ans>
+
+Smell: **temporary variable** (temp ทำให้ method ยาวและผูกกับ method เดียว) → **Replace Temp with Query**
+
+```java
+if (basePrice() > 1000) return basePrice() * 0.95;
+else return basePrice() * 0.98;
+...
+double basePrice() { return quantity * itemPrice; }
+```
+
+</Ans>
+</Q>
+
+<Q n={6} kind="แก้โค้ด" past>
+
+โค้ดนี้มี bad smell อะไร แก้อย่างไร (เขียนโค้ดหลังแก้)
+
+```java
+class Basket {
+  float getTotalPrice(Item i) {
+    float price = i.getPrice() + i.getTax();
+    if (i.isOnSale()) price = price - i.getSaleDiscount() * price;
+    return price;
+  }
+}
+```
+
+<Ans>
+
+**Feature envy** — method อยู่ใน Basket แต่ใช้แต่ข้อมูลของ Item → **Move Method** ไปไว้ที่ Item
+
+```java
+class Item {
+  float getTotalPrice() {
+    float price = getPrice() + getTax();
+    if (isOnSale()) price = price - getSaleDiscount() * price;
+    return price;
+  }
+}
+```
+
+ถ้าแค่บางส่วนของ method ที่อิจฉา class อื่น → Extract Method ส่วนนั้นก่อนแล้วค่อยย้าย
+
+</Ans>
+</Q>
+
+<Q n={7} past>
+
+bad smell ชื่อ **Comment** นำมาใช้ช่วยแก้ **Large Class** ได้อย่างไร
+
+<Ans>
+
+comment ช่วยให้ **Extract Class** ง่ายขึ้น: method ที่ comment บอกว่าทำหน้าที่คล้ายกัน ควรถูกดึงไปอยู่ class ใหม่ด้วยกัน (comment เป็นตัวชี้กลุ่มความรับผิดชอบที่ปนกันอยู่ใน class ใหญ่)
+
+</Ans>
+</Q>
+
+<Q n={8} past>
+
+**Long Method** แก้ด้วยอะไร และหลังแก้มักเกิดปัญหาอะไรตามมา แก้ต่ออย่างไร
+
+<Ans>
+
+- แก้ด้วย **Extract Method** แตกเป็น method ย่อยที่ตั้งชื่อสื่อความหมาย
+- ปัญหาตามมา: method ใหม่ต้องรับ **parameter และ temporary variable เยอะ** (กลายเป็น long parameter list)
+- แก้ต่อ: Replace Temp with Query, Introduce Parameter Object, Preserve Whole Object หรือ Replace Method with Method Object
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="design" />
+
+<Tip title="ทิปบทนี้">
+
+รุ่นพี่บอกว่า "แกชอบออก cohesion, coupling สุด ๆ" และ bad smell ออกถูก/ผิดประมาณ 5 ข้อ + เขียนโค้ด refactor — ฝึกข้อ 5–6 ให้เขียนได้คล่อง
+
+</Tip>

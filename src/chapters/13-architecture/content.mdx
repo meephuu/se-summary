@@ -1,0 +1,138 @@
+## Architecture คืออะไร
+
+- **Architecture = การตัดสินใจสำคัญที่แก้ภายหลังมีต้นทุนสูง** (Booch) · Perry & Wolf: elements, form, **rationale** (เหตุผล มักไม่ถูกบันทึก)
+- Architecture vs design ต่างกันที่ **ขอบเขต/ต้นทุนการเปลี่ยน** ไม่ใช่คุณภาพ — เปลี่ยนชื่อตัวแปร = design · ย้าย `let items = []` ไป database = architecture
+- Design pattern (class/module) → Architectural pattern (ทั้งระบบ เช่น API Gateway, Circuit Breaker) → Architectural style (โครงใหญ่ เช่น Layered, Client-Server, REST, Microservices)
+
+## Requirements ที่มีผลต่อโครงสร้าง
+
+- **FR** = ทำอะไร · **NFR** (quality attribute) = ทำได้ดีแค่ไหนภายใต้เงื่อนไข · **ASR** = requirement ที่กระทบหลายส่วนและแก้ทีหลังยาก (FR หรือ NFR ก็ได้)
+- ISO/IEC 25010:2023 (9 หมวด) ที่มักกระทบสถาปัตยกรรม: performance efficiency, reliability, flexibility (scalability), maintainability, compatibility, security
+- NFR ที่วัดได้ = **เงื่อนไข + สิ่งที่วัด + เกณฑ์** (quality attribute scenario) เช่น "เมื่อมีผู้ใช้พร้อมกัน 500 คน เวลาตอบของ `GET /items` ไม่เกิน 300 ms ที่ p95" · ❌ "ระบบต้องเร็ว"
+- **ADR** = เอกสารหน้าเดียว: **Title, Status (proposed / accepted / superseded), Context, Decision, Consequences** (ได้/เสีย/ยังค้าง)
+
+## จาก app.js สู่ระบบ
+
+- แยก database: recoverability ดีขึ้น แต่ availability ลด (ต่ออนุกรม) **A_total = A_app × A_net × A_db**
+- หลาย instance + load balancer เพิ่ม availability ได้ต้องครบ: **stateless, health check, LB เอาตัวพังออก, capacity N−1** · LB ตัวเดียว = SPOF ใหม่
+- **Stateless** ห้ามเก็บ session state ในตัว instance (resource state ย้ายไปที่เก็บร่วม) · หลีกเลี่ยง sticky session
+- **Deployment diagram**: node (เครื่อง/สภาพแวดล้อม) · artifact (สิ่งที่ติดตั้ง) · communication path
+- เมื่อมี network คั่น (`require` → `fetch`): ล้มได้ทุกครั้ง ช้ากว่าหลายล้านเท่า → **timeout** (fail fast, deadline propagation), **idempotency** (PUT/DELETE idempotent, POST ใช้ idempotency key), retry ด้วย **exponential backoff + jitter**
+
+## Monolith vs Microservices
+
+- Microservices ต้องครบ 3 ข้อ: (1) แยก process คุยผ่าน network (2) **deploy แยกกันได้** (หัวใจ) (3) เป็นเจ้าของข้อมูลตัวเอง เรียกกันผ่าน API เท่านั้น
+- **Modular monolith** = มีแค่ข้อ 3 (deploy เป็นหน่วยเดียว ขอบเขต module ชัด) · **Distributed monolith** = มีข้อ 1 แต่ขาด 2/3 → จ่ายต้นทุน network แต่ deploy แยกไม่ได้ (แย่สุด)
+- แยกเมื่อเข้าอย่างน้อย 2 ใน 3: ≥ 2 ทีมติดขัดเพราะรอ deploy, บางส่วนต้อง scale ต่างกันมาก, availability/compliance ต่างกัน · บทเรียน Prime Video: ต้นทุนมาจาก**ขอบเขตที่พาดผ่านเส้นทางข้อมูลที่คุยกันถี่**
+
+## จากข้อสอบเก่า: Computing architecture + Cloud
+
+| | Server-based | Client-based | **Client-server** |
+|---|---|---|---|
+| Cost of infrastructure | Very high | Medium | **Low** |
+| Cost of development | Medium | Low | **High** |
+| Scalability | Low | Medium | **High** (เพิ่ม server ได้ทีละตัว) |
+
+- **Thin client** = client ทำแค่ presentation logic (ปัจจุบันนิยม) · **Thick client** = client ทำ presentation + application logic
+- Cloud deployment model: **private, public, hybrid** · Service model: **SaaS** (Gmail, Salesforce) > **PaaS** (App Engine, Heroku) > **IaaS** (EC2, Compute Engine)
+
+<div className="practice-divider">โจทย์ท้ายบท 13</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} kind="คำนวณ">
+
+ระบบมี app (A = 0.99) เรียก database (A = 0.99) ผ่าน network (A = 0.999) ต่ออนุกรม
+
+1. availability รวมเท่าไร ล่มกี่ชั่วโมงต่อปี (1 ปี = 8,760 ชม.)
+2. ถ้าเพิ่ม app instance ที่สอง (A = 0.99) ขนานกันหลัง load balancer ที่ถือว่าไม่พัง availability รวมเป็นเท่าไร
+
+<Ans>
+
+1. 0.99 × 0.999 × 0.99 = **0.9791** → ล่ม (1 − 0.9791) × 8,760 ≈ **183 ชม./ปี** (app ตัวเดียวไม่มี DB แยก = 88 ชม./ปี → แยก DB แล้ว availability **ลดลง**)
+2. app 2 ตัวขนาน: 1 − (0.01)² = 0.9999 → รวม 0.9999 × 0.999 × 0.99 ≈ **0.9889** (≈ 97 ชม./ปี) — ได้ก็ต่อเมื่อ app เป็น **stateless** และมี health check
+
+</Ans>
+</Q>
+
+<Q n={2} kind="วาด">
+
+วาด **deployment diagram** ของระบบ: ผู้ใช้เข้าผ่าน load balancer (nginx) ที่กระจายไป app server 2 เครื่อง (รัน `app.js`) ทั้งสองต่อ database server (PostgreSQL)
+
+<Ans>
+
+<Diagram
+  width={640}
+  height={220}
+  nodes={[
+    { id: 'lb', x: 100, y: 110, label: 'LB\nnginx', sub: '«device»', shape: 'node3d', w: 120, h: 66 },
+    { id: 'a1', x: 320, y: 55, label: 'app server 1\napp.js', sub: '«device»', shape: 'node3d', w: 140, h: 66 },
+    { id: 'a2', x: 320, y: 170, label: 'app server 2\napp.js', sub: '«device»', shape: 'node3d', w: 140, h: 66 },
+    { id: 'db', x: 550, y: 110, label: 'db server\nPostgreSQL', sub: '«device»', shape: 'node3d', w: 140, h: 66 },
+  ]}
+  edges={[
+    { from: 'lb', to: 'a1', arrow: 'none', label: 'HTTP', labelOffset: -12 },
+    { from: 'lb', to: 'a2', arrow: 'none', label: 'HTTP', labelOffset: 12 },
+    { from: 'a1', to: 'db', arrow: 'none', label: 'TCP/SQL', labelOffset: -12 },
+    { from: 'a2', to: 'db', arrow: 'none', label: 'TCP/SQL', labelOffset: 12 },
+  ]}
+  caption="node = กล่อง 3 มิติ · artifact (app.js, PostgreSQL) อยู่ใน node · เส้น = communication path พร้อม protocol"
+/>
+
+</Ans>
+</Q>
+
+<Q n={3} kind="เขียน" past>
+
+จาก deployment diagram นี้ ระบบเป็น **thin** หรือ **thick client** และ architecture แบบ client-server scale ง่ายหรือยาก เพราะอะไร
+
+<Diagram
+  width={560}
+  height={130}
+  nodes={[
+    { id: 'c', x: 120, y: 65, label: 'Browser\nPresentation logic', sub: '«device» PC', shape: 'node3d', w: 170, h: 76 },
+    { id: 's', x: 420, y: 65, label: 'Application logic\nData access + Storage', sub: '«device» Server', shape: 'node3d', w: 190, h: 76 },
+  ]}
+  edges={[{ from: 'c', to: 's', arrow: 'none', label: 'HTTPS', labelOffset: -12 }]}
+/>
+
+<Ans>
+
+- **Thin client** — client ทำแค่ presentation logic ส่วน application logic, data access, data storage อยู่ที่ server
+- Client-server **scale ง่าย (highly scalable at incremental cost)** — เพิ่ม server ได้ทีละเครื่องเมื่อโหลดเกิน แต่ข้อเสียคือพัฒนาซับซ้อน (ต้องเขียนทั้งฝั่ง client และ server)
+
+</Ans>
+</Q>
+
+<Q n={4} kind="เขียน">
+
+requirement "ระบบต้องเร็วและไม่ล่ม" มีปัญหาอะไร เขียนใหม่ให้วัดได้ 2 ข้อ
+
+<Ans>
+
+ปัญหา: วัดไม่ได้ ตกลงกันไม่ได้ว่าผ่านหรือยัง → เขียนแบบ **เงื่อนไข + สิ่งที่วัด + เกณฑ์**
+
+- Performance: เมื่อมีผู้ใช้พร้อมกัน 500 คน เวลาตอบของ `GET /items` ไม่เกิน 300 ms ที่ p95
+- Availability: เมื่อ app server ดับ 1 เครื่อง ระบบยังให้บริการได้ และ availability รายเดือน ≥ 99.9%
+
+</Ans>
+</Q>
+
+<Q n={5} kind="เขียน">
+
+เขียน **ADR** สั้น ๆ สำหรับการตัดสินใจย้ายรายการสินค้าจากตัวแปรใน memory ไปเก็บใน PostgreSQL
+
+<Ans>
+
+- **Title**: เก็บรายการสินค้าใน database แทนตัวแปรใน memory
+- **Status**: accepted
+- **Context**: ข้อมูลหายทุกครั้งที่ restart, ต้องรันหลาย instance
+- **Decision**: ใช้ PostgreSQL ไม่เก็บ state ใน memory ของ app
+- **Consequences**: ได้ — ข้อมูลไม่หาย, scale ได้ · เสีย — เพิ่ม network hop, ต้องดูแล DB · ยังค้าง — backup และรหัสผ่าน → ADR-003
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="architecture" />

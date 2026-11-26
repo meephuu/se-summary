@@ -1,0 +1,226 @@
+## Testing basics
+
+- Myers: testing = **รันโปรแกรมโดยตั้งใจหา error** · good test case = มีโอกาสสูงที่จะเจอ error ที่ยังไม่เคยเจอ · **successful test = test ที่เจอ error**
+- Testing พิสูจน์ได้แค่ว่า **"มี error"** พิสูจน์ไม่ได้ว่า "ไม่มี defect"
+- **Error (mistake)** = ความผิดพลาดของคน · **Fault / Defect / Bug** = ผลของ error ที่อยู่ในโค้ดหรือเอกสาร
+- หลักการ: trace กลับไปหา requirement ได้, วางแผนก่อน, เริ่ม "in the small" → "in the large", exhaustive test ทำไม่ได้, **independent third party** เทสได้ผลดีสุด
+
+## White-box vs Black-box
+
+| | White-box | Black-box |
+|---|---|---|
+| ชื่ออื่น | glass-box, **structural** | **functional** |
+| ออกแบบ test จาก | **control structure** ของโค้ด | **requirements** (input → output) |
+| หาอะไรเจอ | path/logic/loop ภายใน | **incorrect / missing functions** |
+
+Black-box **ไม่ใช่ตัวแทน** white-box แต่เป็น **complementary** (เจอ error คนละแบบ)
+
+### Coverage criteria
+
+| Criteria | เงื่อนไข |
+|---|---|
+| **Statement** | ทุก statement ถูกรันอย่างน้อย 1 ครั้ง |
+| **Branch** | ทุก branch (T และ F ของทุก decision) อย่างน้อย 1 ครั้ง |
+| **Path** | ทุก path ที่เป็นไปได้จาก entry ถึง exit |
+
+Statement 100% **ไม่ได้แปลว่า** branch 100% (เช่น `abs(x)` เทสแค่ x ลบ → statement 100% branch 50%)
+
+### Basis path (McCabe)
+
+$$
+C = E - N + 2 = R + 1 = P + 1
+$$
+
+C = **lower bound ของจำนวน independent path** = จำนวน test case · independent path = path ที่วิ่งผ่าน **edge ใหม่อย่างน้อย 1 เส้น** ที่ path ก่อนหน้ายังไม่เคยผ่าน
+ขั้นตอน: วาด CFG → หา C → หา C independent paths → ได้ C test cases
+
+## Black-box techniques
+
+- **Equivalence Class Partitioning (ECP)**: แบ่ง input เป็น class ที่ค่าในคลาสเดียวกันถือว่าเท่ากัน (valid + invalid) เทส 1 ค่าแทนทั้ง class · range 1 ตัวแปร = 1 valid + 2 invalid
+- **Boundary Value Analysis (BVA)**: error ชอบอยู่ที่ขอบ → 7 ค่า **min−, min, min+, nom, max−, max, max+** (เช่น 0 ≤ x ≤ 200 → −1, 0, 1, 100, 199, 200, 201) ใช้เสริม ECP
+- **Decision table**: ใช้เมื่อหลายเงื่อนไขผสมกันแล้วได้ action ต่างกัน · 4 ส่วน: **condition stubs, condition entries (rules), action stubs, action entries** · 1 rule = 1 test case · `-` = don't care · limited entry = ทุก condition เป็น T/F
+
+## Strategy, Unit & Integration
+
+- Verification = "building the **product right**?" · Validation = "building the **right product**?"
+- V-model: Requirements spec ↔ System testing · Preliminary design ↔ Integration · Detailed design ↔ Unit
+- **Unit test**: เทส module เดียว ต้องมี **driver** (อยู่**เหนือ** module, เรียก module ส่ง test case) และ **stub** (อยู่**ใต้** module, แทน module ย่อยที่ถูกเรียก)
+
+| Integration | วิธี | ต้องสร้าง |
+|---|---|---|
+| Top-down (incremental) | เริ่มจาก main แล้วแทน stub ทีละตัว | **Stub** |
+| Bottom-up (incremental) | รวม module ล่างเป็น cluster | **Driver** |
+| Sandwich (incremental) | ผสมสองแบบ | ทั้งคู่ |
+| **Big-bang (non-incremental)** | รวมทุกตัวทีเดียว | — (เจอ fail แล้วไม่รู้ว่าผิดตรงไหน) |
+
+## System, Acceptance, Regression
+
+- **System testing** เริ่ม **หลัง integration testing** · ทดสอบ functional, performance, stress/volume, recovery, security, quality attributes
+- **Requirements Validation Matrix** = ตาราง requirement × test cases (Requirement No., Description, Test case ID, Status) ไว้เช็กว่า**ทุก requirement มี test** · Traceability matrix = requirement × module
+- **Acceptance testing**: ให้ client มั่นใจว่าพร้อมใช้ เริ่มหลัง system test · ซอฟต์แวร์สำหรับผู้ใช้จำนวนมาก → **alpha** (ที่ developer's site, dev อยู่ด้วย) + **beta** (ที่ customer site, dev ไม่อยู่)
+- **Regression test** = เทสซ้ำหลังแก้โค้ดว่าของเดิมไม่พัง → ใช้ automation · **Debugging** = locate → correct → retest (หน้าที่ programmer)
+- Bug consequences 10 ระดับ: Mild → Moderate → Annoying → Disturbing → Serious → Very serious → Extreme → Intolerable → Catastrophic → Infectious
+
+<div className="practice-divider">โจทย์ท้ายบท 9 — บทนี้ออกคำนวณเยอะ ฝึกให้คล่อง</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} kind="คำนวณ" past>
+
+จาก control flow graph ด้านล่าง
+
+<Diagram
+  width={360}
+  height={330}
+  maxWidth={340}
+  nodes={[
+    { id: '1', x: 140, y: 30, label: '1', shape: 'circle' },
+    { id: '2', x: 140, y: 95, label: '2', shape: 'circle' },
+    { id: '3', x: 140, y: 160, label: '3', shape: 'circle' },
+    { id: '4', x: 70, y: 215, label: '4', shape: 'circle' },
+    { id: '5', x: 140, y: 265, label: '5', shape: 'circle' },
+    { id: '6', x: 220, y: 300, label: '6', shape: 'circle' },
+    { id: '7', x: 300, y: 95, label: '7', shape: 'circle' },
+  ]}
+  edges={[
+    { from: '1', to: '2' },
+    { from: '2', to: '3', label: 'T', labelOffset: -10 },
+    { from: '2', to: '7', label: 'F', labelOffset: -10 },
+    { from: '3', to: '4' },
+    { from: '3', to: '5' },
+    { from: '4', to: '5' },
+    { from: '5', to: '6' },
+    { from: '6', to: '2', curve: 30 },
+  ]}
+  caption="CFG ของ loop: 2 = เงื่อนไข while, 3 = if"
+/>
+
+1. หา cyclomatic complexity
+2. ชุด path A = 1-2-7, B = 1-2-3-5-6-2-7, C = 1-2-3-4-5-6-2-7 เป็น independent paths หรือไม่ เพราะอะไร
+
+<Ans>
+
+1. E = 8 (1-2, 2-3, 2-7, 3-4, 3-5, 4-5, 5-6, 6-2), N = 7 → **C = 8 − 7 + 2 = 3** (ตรวจด้วย P + 1: decision node คือ 2 และ 3 → 2 + 1 = 3 ✓)
+2. **เป็น** — เรียงตามลำดับ: A ใช้ edge 1-2, 2-7 · B เพิ่ม edge ใหม่ 2-3, 3-5, 5-6, 6-2 · C เพิ่ม edge ใหม่ 3-4, 4-5 ทุก path มี edge ใหม่อย่างน้อย 1 เส้น และได้ครบ 3 path = C พอดี
+
+แม้ 1-2-7 จะสั้น (loop ไม่ทำงานเลย) ก็นับเป็น independent path ได้ เพราะเป็น path แรกในชุด
+
+</Ans>
+</Q>
+
+<Q n={2} kind="คำนวณ">
+
+```c
+int abs(int x) {
+  if (x < 0)
+    x = -x;
+  return x;
+}
+```
+
+ถ้าเทสด้วย x = −5 ค่าเดียว ได้ statement coverage และ branch coverage กี่ % ต้องเพิ่ม test case อะไรให้ branch 100%
+
+<Ans>
+
+- x = −5 รันครบทุก statement → **statement 100%**
+- decision `x < 0` ผ่านแค่ฝั่ง T → **branch 50%**
+- เพิ่ม test ที่ x ≥ 0 เช่น x = 3 → branch 100%
+
+</Ans>
+</Q>
+
+<Q n={3} kind="คำนวณ" past>
+
+ระบบรับ input สองตัว (จำนวนเต็ม) `0 < x < 200` และ `0 < y < 10` ใช้ ECP จะมี equivalence class ทั้งหมดกี่ class และเขียน test case ได้กี่เคส
+
+<Ans>
+
+- x: valid (1–199), invalid (≤ 0), invalid (≥ 200) = 3 class · y: valid (1–9), invalid (≤ 0), invalid (≥ 10) = 3 class → **รวม 6 class**
+- test case ถ้าเอาทุก combination ของ class x กับ y: **3 × 3 = 9 เคส** (แบบที่รุ่นพี่ตอบ 6, 9)
+- ถ้าเอาแค่ให้ครบทุก class แบบใส่ invalid ทีละตัว (weak ECP): 1 เคส valid ทั้งคู่ + 4 เคส invalid ทีละ class = 5 เคส
+
+เขียนสมมติฐานกำกับในกระดาษคำตอบเสมอ
+
+</Ans>
+</Q>
+
+<Q n={4} kind="คำนวณ" past>
+
+ฟอร์มมี **เพศ** 3 ค่า (ชาย / หญิง / อื่น ๆ) และ **อายุ** เป็นจำนวนเต็ม `1 < x < 200` ใช้ BVA กับอายุ แล้วจับคู่กับทุกเพศ ได้ test case กี่เคส เขียนค่าอายุที่ใช้
+
+<Ans>
+
+- อายุที่ valid คือ 2–199 → min = 2, max = 199
+- 7 ค่า: min− = **1**, min = **2**, min+ = **3**, nom = **100**, max− = **198**, max = **199**, max+ = **200**
+- 7 ค่า × 3 เพศ = **21 test cases**
+
+</Ans>
+</Q>
+
+<Q n={5} kind="วาด">
+
+ร้านค้ามีเงื่อนไข: เป็นสมาชิก (C1), ยอดซื้อ ≥ 1000 บาท (C2), มีคูปอง (C3)
+
+- สมาชิก + ยอด ≥ 1000 → ลด 10% และส่งฟรี
+- สมาชิก + ยอด \< 1000 → ลด 5%
+- ไม่เป็นสมาชิก + มีคูปอง → ลด 5% · ไม่มีคูปอง → ไม่ลด
+- ยอด ≥ 1000 ส่งฟรีเสมอ
+
+เขียน **decision table** แบบเต็ม (กี่ rule) และลดรูปด้วย don't care เหลือกี่ rule
+
+<Ans>
+
+เต็ม = $2^3 = 8$ rules · ลดรูปได้ **6 rules** (คูปองไม่มีผลกับสมาชิก)
+
+| | R1 | R2 | R3 | R4 | R5 | R6 |
+|---|---|---|---|---|---|---|
+| C1 สมาชิก | T | T | F | F | F | F |
+| C2 ยอด ≥ 1000 | T | F | T | T | F | F |
+| C3 คูปอง | – | – | T | F | T | F |
+| A1 ลด 10% | X | | | | | |
+| A2 ลด 5% | | X | X | | X | |
+| A3 ไม่ลด | | | | X | | X |
+| A4 ส่งฟรี | X | | X | X | | |
+
+แต่ละ rule = 1 test case → 6 test cases
+
+</Ans>
+</Q>
+
+<Q n={6} kind="เขียน" past>
+
+**Requirements Validation Matrix** คืออะไร ต้องมีคอลัมน์อะไรบ้าง ต่างจาก Traceability Matrix อย่างไร
+
+<Ans>
+
+- ตาราง **requirement × test cases** เพื่อยืนยันว่าทุก requirement มี test (ระดับกลุ่มโปรแกรม/system test ไม่ใช่ unit test)
+- คอลัมน์: **Requirement No., Description, Test Case ID, Status** — ช่อง test case ว่าง = requirement นั้นยังไม่มี test
+- Traceability matrix = requirement × **module** (requirement ไหนถูก implement ใน module ไหน)
+
+</Ans>
+</Q>
+
+<Q n={7} kind="เขียน">
+
+อธิบายลำดับ Unit → Integration → System → Acceptance ว่าแต่ละขั้นเริ่มหลังอะไร และใครเป็นคนทดสอบหลัก
+
+<Ans>
+
+1. **Unit** — หลังเขียนโค้ด module เสร็จ, developer ทำ (ใช้ driver/stub)
+2. **Integration** — หลัง unit test ผ่าน, รวม module (top-down/bottom-up/sandwich/big-bang)
+3. **System** — เริ่ม**หลัง integration testing**, ทีมทดสอบ/independent tester เทสทั้งระบบตาม requirement + NFR
+4. **Acceptance** — หลัง system test, **client/user** ทดสอบว่าพร้อมใช้ (alpha/beta ถ้าผู้ใช้จำนวนมาก)
+5. **Regression** — ทุกครั้งที่แก้โค้ด
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="testing" />
+
+<Tip title="ทิปบทนี้">
+
+รุ่นพี่: ถามจุดประสงค์ white/black box อย่างละข้อ, statement/branch coverage **ออกเยอะ**, หา complexity จากโค้ด, big-bang, independent path, decision table มีทั้งคำนวณทั้งทฤษฎี, error/defect/fault/bug ออก 2 ข้อ
+
+</Tip>

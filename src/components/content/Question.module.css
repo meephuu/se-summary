@@ -1,0 +1,66 @@
+.card {
+  margin: 18px 0;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.no {
+  font-weight: 700;
+  color: var(--accent);
+}
+.kind,
+.past {
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.past {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.body > :first-child {
+  margin-top: 0;
+}
+.body > :last-child {
+  margin-bottom: 0;
+}
+.ans {
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+.ans > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ex);
+  width: fit-content;
+}
+.ansBody {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ex-soft);
+}
+.ansBody > :first-child {
+  margin-top: 0;
+}
+.ansBody > :last-child {
+  margin-bottom: 0;
+}
+.intro {
+  color: var(--muted);
+}

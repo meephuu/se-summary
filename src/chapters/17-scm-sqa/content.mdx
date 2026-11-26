@@ -1,0 +1,77 @@
+## SCM (Software Configuration Management)
+
+- First Law (Bersoff): ระบบจะเปลี่ยนเสมอตลอด life cycle · **SCM = identify, organize, control การเปลี่ยน** เพื่อลดความผิดพลาด
+- 4 activities: identify / control / ensure implemented / report change
+- **SCM เริ่มตั้งแต่เริ่ม project จบเมื่อ software เลิกใช้** (maintenance เริ่มหลังส่งมอบ)
+- Software configuration = programs + documents + data · Sources of change: business/market ใหม่, ลูกค้าต้องการใหม่, ปรับโครงสร้างทีม, งบ/เวลา
+- **Baseline** = spec ที่ผ่าน **FTR** และตกลงกันแล้ว (milestone) แก้ได้ **ผ่าน formal change control เท่านั้น** · SCI → FTR → approved → **project database** → จะแก้ต้อง extract ผ่าน SCM controls → FTR ใหม่ (ดึงไปใช้อ่านได้ปกติ)
+- **SCI** = ชิ้นงานที่เกิดใน process: project plan, requirements spec, design spec, source code, test spec, user manual · ต้อง identify ด้วย name, description (type, project id, **version**), resources · basic vs aggregate object · evolution graph
+- Change control: (I) change request → evaluate → change report → **change control authority** ตัดสิน → (II) **check-out** → แก้ → review/audit → (III) SQA + test → **check-in** → promote → rebuild → release
+- **Configuration audit** เสริม FTR (แก้จริงไหม, review ยัง, ตาม standard ไหม, ระบุวัน/คนแก้, SCI เกี่ยวข้องอัปเดตครบ) · **Status reporting (CSR)** บันทึกเมื่อ SCI ได้ id ใหม่, change อนุมัติ, audit
+
+## SQA (บท 18)
+
+| | เน้น | ลักษณะ |
+|---|---|---|
+| **QA** | **process** — ป้องกัน defect | **Proactive** (ล้อมคอกก่อนวัวหาย) |
+| **QC** | **product** — หาและแก้ defect | **Reactive** |
+
+- 2 กลุ่มคน: software engineers (technical methods, review, testing) + **SQA group** (third party ช่วยทีม, ทำ SQA plan, audit, รายงาน senior management) → ควร **independent** จากทีม SE เพื่อตรวจได้เต็มที่
+- Cost of quality: prevention, appraisal, failure (internal/external) · ยิ่งเจอช้ายิ่งแพง (field 40–1000×)
+- **FTR**: 3–5 คน, เตรียม ≤ 2 ชม., ประชุม \< 2 ชม. · review the product not the producer · raise issues don't resolve · Inspection > Walkthrough
+- McCall: product operation / revision / transition
+
+| Metric | วัดด้วย |
+|---|---|
+| Correctness | defects / KLOC |
+| Maintainability | MTTC |
+| Integrity | $\sum [1 - threat \times (1 - security)]$ |
+| **Reliability** | **MTBF = MTTF + MTTR** |
+| Availability | MTTF / (MTTF + MTTR) × 100% |
+| DRE | E / (E + D) (ดีสุด = 1) |
+
+- **Direct** measure: **LOC**, cost, effort, จำนวน defect · **Indirect** measure: functionality (**Function Point**), quality, "-ility" ต่าง ๆ (integrity, usability, maintainability)
+
+<div className="practice-divider">โจทย์ท้ายบท 17 + SQA (1%)</div>
+
+## โจทย์
+
+<Q n={1} kind="เขียน" past>
+
+ยกตัวอย่าง SCI มา 2 อย่าง และอธิบายว่าทำไมจึงเกิด change ใน SDLC ได้
+
+<Ans>
+
+- SCI เช่น **project plan, requirements spec, design spec, source code, test specification, user manual** (เลือก 2)
+- Change เกิดจาก: business/market ใหม่, ลูกค้าต้องการข้อมูล/ฟังก์ชันใหม่, ปรับโครงสร้างหรือลดขนาดทีม, ข้อจำกัดงบประมาณและเวลา
+
+</Ans>
+</Q>
+
+<Q n={2} kind="คำนวณ">
+
+ก่อนส่งมอบทีมเจอ error 90 ตัว หลังส่งมอบผู้ใช้เจอ defect อีก 10 ตัว ระบบมี MTTF = 300 วัน, MTTR = 1 วัน จงหา DRE, MTBF และ availability
+
+<Ans>
+
+- $DRE = \dfrac{90}{90 + 10} = 0.9$
+- $MTBF = 300 + 1 = 301$ วัน (หน่วยของ reliability)
+- $Availability = \dfrac{300}{301} \times 100\% \approx 99.67\%$
+
+</Ans>
+</Q>
+
+<Q n={3} kind="ถูก/ผิด" past>
+
+ถูกหรือผิด: (ก) baseline ต้องผ่าน FTR ก่อน approve (ข) baseline ต้องผ่าน regression testing ก่อน approve (ค) SCI ที่อยู่ใน project database เอาออกมาแก้ได้เลย (ง) SCM เริ่มเมื่อส่งมอบ software (จ) LOC เป็น indirect measure (ฉ) Function Point เป็น indirect measure
+
+<Ans>
+
+(ก) **ถูก** — baseline = milestone ที่ approved by FTR · (ข) **ผิด** — เงื่อนไขคือ FTR · (ค) **ผิด** — ต้องผ่าน change control (ดึงไปใช้อ่านได้) · (ง) **ผิด** — เริ่มตั้งแต่เริ่ม project · (จ) **ผิด** — LOC นับตรง ๆ = direct · (ฉ) **ถูก**
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="scm-sqa" />

@@ -1,0 +1,199 @@
+## Deploy & Operate + SRE
+
+- Deploy = เอา software ขึ้น production · Operate = monitoring, scaling, maintenance หลัง deploy
+- DevOps = วัฒนธรรมร่วมกัน Dev + Ops · **SRE** = ทำ operations ด้วยวิธีคิดแบบ engineer (DevOps คือหลักการ, SRE คือวิธีนำไปปฏิบัติด้วยตัวเลข)
+- ความท้าทาย: environment consistency ("works on my machine"), dependency, scalability, rollback, observability, security
+
+| คำ | ย่อจาก | ความหมาย |
+|---|---|---|
+| **SLI** | Service Level **Indicator** | ตัวชี้วัดจริง (99 จาก 100 request ตอบเร็วกว่า X ms) |
+| **SLO** | Service Level **Objective** | เป้าหมายภายในทีม (99.9% ต่อเดือน) |
+| **SLA** | Service Level **Agreement** | สัญญากับลูกค้า มีบทลงโทษ → ตั้งต่ำกว่า SLO |
+
+**Error budget = 100% − SLO** (99.9% / 30 วัน → 0.1% × 43,200 นาที = **43.2 นาที**) · เหลือ → ปล่อย feature เร็วได้ · หมด → หยุด release เน้น stability
+
+Deployment environments (ควบคุมเยอะ → สะดวกเยอะ): **On-premise → Cloud VM (IaaS) → PaaS → Serverless**
+
+## Docker
+
+- **Container** = abstraction ของ **application layer** (ใช้ host OS ร่วมกัน เบา เร็ว) · **VM** = abstraction ของ **physical hardware** (มี guest OS ของตัวเอง บน hypervisor)
+- Flow: **Dockerfile →(build)→ Image →(push)→ Registry →(run)→ Container** · `docker run` = `docker create` + `docker start`
+- Client ส่งคำสั่งให้ **daemon (dockerd)** ซึ่งจัดการ images, containers, networks, volumes
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `docker build -t app .` | สร้าง **image** จาก Dockerfile |
+| `docker run -p 6002:3306 img` | สร้าง + รัน **container** (port **host:container**) |
+| `docker ps` / `docker container ls` | ดู container ที่รันอยู่ |
+| `docker pull` / `push` | ดึง/ส่ง image กับ registry |
+| `docker scout` | วิเคราะห์ช่องโหว่ใน image, policy compliance, แชร์ผลกับทีม |
+
+- **Layer cache**: แต่ละ `RUN`/`COPY` = 1 layer · layer ไหนเปลี่ยน **layer ข้างล่างทั้งหมด build ใหม่** → วางสิ่งที่เปลี่ยนน้อยไว้บน (`COPY package*.json` + `RUN npm ci` ก่อน `COPY . .`)
+- **Multi-stage build**: stage builder ติดตั้ง dev deps + build → stage runtime `COPY --from=builder` เฉพาะผลลัพธ์ → image เล็ก ปลอดภัย ไม่มี source/dev tools/secrets
+- **Compose**: หลาย service ในไฟล์เดียว `docker compose up` · เรียกกันด้วยชื่อ service (`db`) · `build:` = path ของ Dockerfile
+- Volume: **named volume** (เหมาะ database), bind mount (dev), tmpfs (memory) · Network: **bridge (default)**, host, none, overlay, custom bridge (compose ใช้)
+- Best practices: official image, ระบุ version, alpine, จัดลำดับ cache, `.dockerignore`, multi-stage, **least privileged user** (`USER node`), scan image
+- **ห้ามใส่ secret ใน Dockerfile** (`ENV DB_PASSWORD=…` เห็นด้วย `docker history`) → inject ตอน runtime `--env-file`
+
+## CI/CD, Strategies, Recovery, Observability
+
+- **Build once, deploy everywhere** · tag: `:latest` เฉพาะ dev, `:v1.2.3` release, `:<git-sha>` รู้ว่ามาจาก commit ไหน
+- Orchestration (scheduling, scaling, self-healing): Compose (เครื่องเดียว), Swarm, **Kubernetes**, ECS/Cloud Run
+
+| Strategy | ทำอย่างไร | Downtime | Rollback | Cost |
+|---|---|---|---|---|
+| Recreate | ปิด v1 ทั้งหมดแล้วเปิด v2 | มี | ช้า | ต่ำ |
+| **Rolling** (default K8s) | ทยอยแทนทีละ instance | ไม่มี | ปานกลาง | ต่ำ |
+| **Blue-Green** | 2 ชุด สลับ router | ไม่มี | **ทันที** | สูง |
+| Canary | 5% → ดู metrics → ขยาย | ไม่มี | เร็ว | กลาง |
+
+- Feature flag = แยก deploy ออกจาก release · DB: **expand → migrate → contract** · ย้อนไม่ได้ → roll forward
+- **RPO** = ยอมเสียข้อมูลย้อนหลังได้นานเท่าไร (backup ล่าสุด → เหตุ) · **RTO** = ต้องกลับมาได้ภายในเท่าไร (เหตุ → ระบบกลับมา)
+- Monitoring = รู้ว่าพัง · Observability = เข้าใจว่าทำไมพัง → **logs, metrics, traces** · OTel ส่ง → Prometheus เก็บ → Grafana แสดง
+- Golden signals: latency, traffic, errors, saturation · K8s probes: **liveness** (ค้าง → restart), **readiness** (ไม่พร้อม → หยุดส่ง traffic), startup
+
+<div className="practice-divider">โจทย์ท้ายบท 12 — ปีก่อนออก Docker หนักมาก (บท 12 + 15 รวม 8%)</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} past>
+
+**Image** กับ **container** ต่างกันอย่างไร และสร้างแต่ละอย่างด้วยคำสั่งอะไร
+
+<Ans>
+
+- Image = template แบบ read-only (layer ซ้อนกัน) ที่ได้จาก Dockerfile → สร้างด้วย **`docker build`**
+- Container = instance ที่กำลังรันของ image (มี writable container layer ที่หายเมื่อลบ container) → สร้างด้วย **`docker run`** (= create + start)
+
+</Ans>
+</Q>
+
+<Q n={2} past>
+
+```yaml
+services:
+  db:
+    image: users_service_db
+    build: ./test-database
+    container_name: db1
+    ports:
+      - "6002:3306"
+  users-service:
+    build: ./users-service
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "6001:6001"
+```
+
+1. ไฟล์นี้สร้างได้กี่ container
+2. บรรทัดไหนบอกตำแหน่ง Dockerfile
+3. `"6002:3306"` เลขไหนคือ port อะไร
+4. `depends_on` มีไว้ทำอะไร
+
+<Ans>
+
+1. **2 containers** (db1 และ users-service)
+2. **`build: ./test-database`** และ **`build: ./users-service`** (โฟลเดอร์ที่มี Dockerfile)
+3. **6002 = port บนเครื่อง host** · **3306 = port ใน container** (MySQL) → โปรเซสบน host เข้าถึง db ผ่าน localhost:6002
+4. ให้ users-service เริ่มหลัง db และในที่นี้รอให้ db ผ่าน healthcheck ก่อน
+
+</Ans>
+</Q>
+
+<Q n={3} kind="แก้โค้ด" past>
+
+Dockerfile นี้ build ช้าเพราะแก้โค้ดนิดเดียวก็ต้อง `npm ci` ใหม่ทุกครั้ง ปรับลำดับให้ดีขึ้นและอธิบายว่าทำไม
+
+```dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY . .
+RUN npm ci
+CMD ["node", "server.js"]
+```
+
+<Ans>
+
+```dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+USER node
+CMD ["node", "server.js"]
+```
+
+แต่ละคำสั่งเป็น layer ที่ cache ได้ ถ้า layer ไหนเปลี่ยน layer ข้างล่างทั้งหมดต้อง build ใหม่ · แยก `package*.json` (เปลี่ยนน้อย) ไว้บน → แก้แค่ source code ก็ยังใช้ cache ของ `npm ci` ได้ → **ลำดับของโค้ดมีผลต่อความเร็ว build**
+
+</Ans>
+</Q>
+
+<Q n={4} kind="แก้โค้ด" past>
+
+**Dockerfile optimizing** คืออะไร ทำเพื่ออะไร (2 ข้อ) ยกตัวอย่าง 1 วิธีพร้อมเขียน Dockerfile
+
+<Ans>
+
+ปรับ Dockerfile ให้ image เล็ก build เร็ว ปลอดภัย · ทำเพื่อ **(1) faster deployment** (2) **better performance** (และปลอดภัยขึ้น)
+
+ตัวอย่าง: **multi-stage build**
+
+```dockerfile
+FROM node:24 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY package*.json ./
+RUN npm ci --omit=dev
+USER node
+CMD ["node", "dist/index"]
+```
+
+image สุดท้ายไม่มี source code, dev tools หรือ build secrets
+
+</Ans>
+</Q>
+
+<Q n={5} kind="คำนวณ">
+
+บริการตั้ง SLO availability 99.95% ต่อ 30 วัน error budget เป็นกี่นาที ถ้าเดือนนี้ล่มไปแล้ว 25 นาที ทีมควรทำอย่างไร
+
+<Ans>
+
+- 30 × 24 × 60 = 43,200 นาที · budget = 0.05% × 43,200 = **21.6 นาที**
+- ล่มไป 25 นาที > 21.6 → **budget หมด** → หยุดปล่อย feature ใหม่ เน้นแก้ reliability/stability ก่อน
+
+</Ans>
+</Q>
+
+<Q n={6} kind="เขียน">
+
+เลือก deployment strategy ให้แต่ละสถานการณ์ (1) ต้อง rollback ได้ทันทีและมีงบ (2) อยากลองเวอร์ชันใหม่กับผู้ใช้ 5% ก่อน (3) ระบบภายในที่ปิดปรับปรุงได้ งบน้อย
+
+<Ans>
+
+1. **Blue-Green** — มี 2 ชุดสลับ traffic ที่ router ย้อนได้ทันที (ต้นทุนสูง, DB ต้องรองรับทั้งสองชุด)
+2. **Canary** — ส่ง traffic บางส่วนไป v2 ดู metrics แล้วค่อยขยาย
+3. **Recreate** — ปิด v1 เปิด v2 มี downtime แต่ถูกและง่าย
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="deploy" />
+
+<Tip title="ทิปบทนี้">
+
+รุ่นพี่: ให้ผล terminal มาแล้วถามว่าใช้คำสั่งอะไร, ให้ไฟล์มาถามว่าเป็นไฟล์ประเภทไหน (Dockerfile / compose / workflow), docker scout ใช้ทำอะไร, "ลำดับโค้ดมีผลต่อความเร็ว build" (ถูก)
+
+</Tip>

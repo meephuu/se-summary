@@ -1,0 +1,136 @@
+## หลักการ UI Design
+
+- Interface design = กำหนดว่าระบบ interact กับ external entities อย่างไร · System interface (machine–machine) vs **User interface** (human–computer, HCI)
+
+| หลักการ (LCA UCM) | จำ |
+|---|---|
+| **Layout** | บน = navigation, กลาง = reports/forms, ล่าง = status · อ่านซ้าย→ขวา บน→ล่าง |
+| **Content awareness** | user รู้เสมอว่าอยู่ตรงไหน — title ทุกหน้า, label ทุก field, form/report มีวันที่ + version |
+| **Aesthetics** | white space, font น้อยแบบ, สีเท่าที่จำเป็น · **density: novice \< 50%, expert > 50%** |
+| **User experience** | ease of learning vs ease of use |
+| **Consistency** | "extremely important" — navigation controls + terminology เหมือนกันทุกหน้า |
+| **Minimal user effort** | **three-click rule**: จาก main menu ถึงข้อมูลไม่เกิน 3 คลิก |
+
+| | Ease of **learning** | Ease of **use** |
+|---|---|---|
+| สำคัญกับ | ผู้ใช้ใหม่ / นาน ๆ ใช้ | expert user |
+| เหมาะ | ผู้ใช้จำนวนมาก | specialized systems |
+
+ขัดกันได้ → ทางออกคือ **multiple interfaces** (GUI + command line)
+
+## UI Design Process (use-case driven, iterative)
+
+1. **Use scenario** — 1 scenario = 1 path ของ essential use case เขียนเป็น narrative
+2. **Interface structure** — **WND (Windows Navigation Diagram)** = behavioral state machine ของ UI แสดงทุกหน้าจอ/form/report และการย้ายหน้า
+3. **Interface standards** — metaphor, objects, actions, icons, templates (ช่วย consistency)
+4. **Prototyping** — storyboard → windows layout diagram → HTML prototype → **language prototype** (ภาษาจริงแต่ไม่มี functionality)
+5. **Evaluation** — heuristic (เทียบ checklist), walkthrough (ทีมนำเสนอให้ user), **interactive** (user ลองใช้ทีละคน), formal usability testing (lab, อัดวิดีโอ)
+
+## Navigation Design
+
+- หลัก: **prevent mistakes**, **simplify recovery**, ใช้ **grammar order** ที่ consistent (object-action หรือ action-object)
+- Navigation controls: command language (SQL), natural language, **menu**, **direct manipulation** (drag & drop เช่น Figma), voice
+- Menu: menu bar, drop-down, pop-up (shortcut expert), tab, tool bar, image map
+- Messages: error (บอกเหตุ + วิธีแก้), confirmation, **acknowledgment (seldom or never)**, delay (> 7 วินาทีต้องมี cancel), help
+- เอกสาร: WND + **real use case** (implementation dependent — "คลิก Add Client Link") แยกตาม platform
+
+## Input & Output Design
+
+- Input: capture data at the source, minimize keystrokes (default, เลือกแทนพิมพ์) · online vs batch
+- Input types: text box, number box, password box (free form) · check box (หลายข้อ), radio (เลือกข้อเดียว), list/drop-down/combo, slider (selection)
+- **Validation**: completeness, format, range, check digit, consistency, **database (แพงสุด ทำท้ายสุด)**
+- Output: detail, summary, **turnaround document** (output ที่วนกลับมาเป็น input เช่นบิลที่มีส่วนตัดส่งคืน), graphs · manage information load, minimize bias
+- NFR กับ UI: operational, performance, security (log-on, encryption), political & cultural (รูปแบบวันที่, สกุลเงิน)
+
+<div className="practice-divider">โจทย์ท้ายบท 10 — ปีก่อนสาย CP ให้ spec UI แล้วให้วาด</div>
+
+## โจทย์ข้อเขียน
+
+<Q n={1} kind="วาด" past>
+
+ระบบห้องสมุดมีหน้า **Main Menu** จากเมนูไปหน้า **Find Book Form** (กรอกชื่อหนังสือ) ได้ ผลค้นหาแสดงใน **Book List Report** กดหนังสือแล้วไป **Book Detail Report** และจาก Main Menu ยังไป **Borrow Form** ได้ (กดยืมเสร็จกลับ Main Menu) จงวาด **WND**
+
+<Ans>
+
+<Diagram
+  width={700}
+  height={250}
+  nodes={[
+    { id: 'm', x: 90, y: 125, label: 'Main Menu', sub: '«menu»', w: 130 },
+    { id: 'f', x: 320, y: 55, label: 'Find Book', sub: '«form»', w: 130 },
+    { id: 'l', x: 560, y: 55, label: 'Book List', sub: '«report»', w: 130 },
+    { id: 'd', x: 560, y: 195, label: 'Book Detail', sub: '«report»', w: 130 },
+    { id: 'b', x: 320, y: 195, label: 'Borrow', sub: '«form»', w: 130 },
+  ]}
+  edges={[
+    { from: 'm', to: 'f', label: 'click Find', labelOffset: -12 },
+    { from: 'f', to: 'l', label: 'Search', labelOffset: -12 },
+    { from: 'l', to: 'd', label: 'click book' },
+    { from: 'm', to: 'b', label: 'click Borrow', curve: -8, labelOffset: -14 },
+    { from: 'b', to: 'm', label: 'Submit', curve: -8, labelOffset: -14 },
+  ]}
+  caption="กล่อง = หน้าจอ/form/report พร้อม stereotype · ลูกศร = การกระทำที่ย้ายหน้า"
+/>
+
+ต้องมี: ทุกหน้าจอเป็นกล่องพร้อมชนิด («menu», «form», «report»), ลูกศรมีชื่อ action, ทางกลับ (เช่น Borrow → Main Menu)
+
+</Ans>
+</Q>
+
+<Q n={2} kind="วาด">
+
+ออกแบบหน้าจอ **"ลงทะเบียนนักศึกษาใหม่"** มี: ชื่อ-นามสกุล, รหัสนักศึกษา 10 หลัก, รหัสผ่าน, คณะ (เลือกจาก 20 คณะ), เพศ, ชมรมที่สนใจ (เลือกได้หลายชมรมจาก 5 ชมรม) วาด layout ตามหลัก Layout และระบุ input type ของแต่ละช่อง
+
+<Ans>
+
+<Diagram
+  width={560}
+  height={330}
+  nodes={[
+    { id: 'nav', x: 280, y: 30, label: 'Navigation: Home · Students · Help', w: 520, h: 36, tone: 'muted' },
+    { id: 't', x: 280, y: 80, label: 'ลงทะเบียนนักศึกษาใหม่ (title)', w: 520, h: 32, tone: 'plain' },
+    { id: 'a', x: 145, y: 130, label: 'ชื่อ-สกุล: text box', w: 250, h: 34, tone: 'accent' },
+    { id: 'b', x: 415, y: 130, label: 'รหัสนักศึกษา: number box', w: 250, h: 34, tone: 'accent' },
+    { id: 'c', x: 145, y: 176, label: 'รหัสผ่าน: password box', w: 250, h: 34, tone: 'accent' },
+    { id: 'd', x: 415, y: 176, label: 'คณะ: drop-down list', w: 250, h: 34, tone: 'accent' },
+    { id: 'e', x: 145, y: 222, label: 'เพศ: radio buttons', w: 250, h: 34, tone: 'accent' },
+    { id: 'f', x: 415, y: 222, label: 'ชมรม: check boxes', w: 250, h: 34, tone: 'accent' },
+    { id: 'g', x: 400, y: 266, label: '[ยกเลิก] [บันทึก]', w: 220, h: 30, tone: 'plain' },
+    { id: 's', x: 280, y: 308, label: 'Status bar: วันที่ · version · ข้อความแจ้งเตือน', w: 520, h: 30, tone: 'muted' },
+  ]}
+  caption="บน = navigation · กลาง = form · ล่าง = status"
+/>
+
+- radio = เลือกได้ข้อเดียว (mutually exclusive) · check box = เลือกได้หลายข้อ · ตัวเลือกเยอะ (20 คณะ) → drop-down ประหยัดที่
+- validation: รหัสนักศึกษา **format** 10 หลัก + **check digit** + **database** (ห้ามซ้ำ), ช่องบังคับ **completeness**
+
+</Ans>
+</Q>
+
+<Q n={3} kind="เขียน">
+
+อธิบาย **ease of learning** กับ **ease of use** ต่างกันอย่างไร ถ้าระบบต้องรองรับทั้งผู้ใช้ใหม่และผู้เชี่ยวชาญ ควรออกแบบอย่างไร
+
+<Ans>
+
+- Ease of learning = ผู้ใช้ใหม่เรียนรู้ได้เร็ว (สำคัญกับระบบที่ผู้ใช้จำนวนมาก/นาน ๆ ใช้)
+- Ease of use = expert ทำงานเสร็จเร็ว (สำคัญกับ specialized systems)
+- สองเป้าหมายอาจ conflict → ทำ **multiple interfaces** เช่น GUI/menu สำหรับมือใหม่ + shortcut/tool bar/command line สำหรับ expert
+
+</Ans>
+</Q>
+
+<Q n={4} kind="จับคู่">
+
+จับคู่การตรวจกับ validation type: (ก) ปีเกิดต้องไม่ก่อน 1880 (ข) วันที่ต้องเป็น DD/MM/YYYY (ค) เลขบัตรประชาชนหลักสุดท้ายคำนวณจาก 12 หลักแรก (ง) วันแต่งงานต้องหลังวันเกิด (จ) รหัสลูกค้าต้องมีอยู่ในระบบ (ฉ) ห้ามเว้นช่องอีเมล
+
+<Ans>
+
+(ก) **Range** · (ข) **Format** · (ค) **Check digit** · (ง) **Consistency** · (จ) **Database** (ทำเป็นอันสุดท้ายเพราะแพงสุด) · (ฉ) **Completeness**
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="ui" />

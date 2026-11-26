@@ -1,0 +1,49 @@
+## สรุปสั้น
+
+- **Software maintenance** = กิจกรรมทั้งหมดเพื่อ support ระบบอย่าง cost-effective (ISO/IEC 14764) ทั้ง **pre-delivery** (วางแผน operation) และ **post-delivery** (แก้ software, อบรม, help desk)
+- Maintenance = แก้ bug คง functionality เดิม **ไม่เปลี่ยน design** · Evolution = สร้าง design ใหม่ เพิ่ม functionality / ย้าย OS
+- Maintainability (ISO 25010): modularity, reusability, analyzability, modifiability, testability
+- ทำไมยาก: trace ไม่ได้, code ไม่มีโครงสร้าง, ขาด domain knowledge, ripple effect, มองว่าเป็นงานหลังส่งมอบเท่านั้น
+
+| Type | Reactive / Proactive | ตัวอย่าง | % เวลา |
+|---|---|---|---|
+| **Corrective** | Reactive | แก้ปัญหาที่เจอหลังส่งมอบ (โปรแกรม abort, ผลผิด) — "แก้ปัญหาประจำวัน" | 21% |
+| **Adaptive** | Reactive | ปรับตาม environment ใหม่ (DB version, OS, platform) — "อัปเดต software" | 25% |
+| **Perfective** | Proactive | ปรับ UX, efficiency, maintainability, refactor, เปลี่ยนชื่อตัวแปร, เพิ่ม test | **50% มากสุด** |
+| **Preventive** | Proactive | แก้ fault ก่อนกลายเป็น failure — type checking, **fault handling**, restart เป็นระยะ | 4% |
+
+- **Staged model**: Initial development → **Evolution** → (loss of evolvability) → **Servicing** → Phaseout → Closedown
+- **Change mini-cycle**: Change request → Analyze & plan (program comprehension, impact analysis) → Implement (restructuring, change propagation) → Verify & validate (regression) → Documentation change
+- ทีม: Traditional (dev / ops / maintenance แยก → handover ช้า โทษกัน) vs **DevOps** (cross-functional รับผิดชอบร่วม)
+- ให้ development team ทำ maintenance: ✅ รู้จักระบบดี · ❌ เขียน doc แบบตัวเองเข้าใจคนเดียว · เหตุผลที่หยุด maintenance: **software หมดความคุ้มค่าทางธุรกิจ** หรือ **environment ที่รองรับถูกยกเลิก**
+
+<div className="practice-divider">โจทย์ท้ายบท 16 (1%) — ทำแค่ให้จำประเภทได้</div>
+
+## โจทย์
+
+<Q n={1} kind="จับคู่" past>
+
+จับคู่งานกับ maintenance type: (ก) แก้ปัญหาที่ผู้ใช้แจ้งเข้ามาทุกวัน (ข) อัปเดตให้รองรับ database เวอร์ชันใหม่ (ค) redesign/refactor ให้โค้ดอ่านง่ายขึ้น (ง) เพิ่มตัวจัดการ fault (fault handling) ก่อนเกิดปัญหา (จ) เปลี่ยนชื่อตัวแปรและชื่อฟังก์ชันให้สื่อความหมาย
+
+<Ans>
+
+(ก) **Corrective** · (ข) **Adaptive** · (ค) **Perfective** · (ง) **Preventive** · (จ) **Perfective** (ปรับ maintainability โดยไม่มี fault)
+
+</Ans>
+</Q>
+
+<Q n={2} kind="เขียน" past>
+
+บอกข้อดีข้อเสียของการให้ development team ทำ maintenance และเหตุผลที่จะหยุด software maintenance 2 ข้อ
+
+<Ans>
+
+- ข้อดี: รู้จักระบบดี แก้ได้เร็ว · ข้อเสีย: มักทำแบบเร่ง ๆ เขียน doc ที่ตัวเองเข้าใจคนเดียว คนอื่นมาต่อยาก (และงานใหม่แย่งเวลา)
+- หยุด maintenance เมื่อ (1) software หมดอายุการใช้งาน/**ไม่คุ้มค่าทางธุรกิจ** (2) **environment ที่รองรับถูกยกเลิก** ไม่สามารถ maintain ต่อได้
+
+</Ans>
+</Q>
+
+## โจทย์ช้อยส์
+
+<QuizSet id="maintenance" />
