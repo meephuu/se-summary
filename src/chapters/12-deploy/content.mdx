@@ -30,8 +30,22 @@ Deployment environments (ควบคุมเยอะ → สะดวกเ�
 
 - **Layer cache**: แต่ละ `RUN`/`COPY` = 1 layer · layer ไหนเปลี่ยน **layer ข้างล่างทั้งหมด build ใหม่** → วางสิ่งที่เปลี่ยนน้อยไว้บน (`COPY package*.json` + `RUN npm ci` ก่อน `COPY . .`)
 - **Multi-stage build**: stage builder ติดตั้ง dev deps + build → stage runtime `COPY --from=builder` เฉพาะผลลัพธ์ → image เล็ก ปลอดภัย ไม่มี source/dev tools/secrets
-- **Compose**: หลาย service ในไฟล์เดียว `docker compose up` · เรียกกันด้วยชื่อ service (`db`) · `build:` = path ของ Dockerfile
-- Volume: **named volume** (เหมาะ database), bind mount (dev), tmpfs (memory) · Network: **bridge (default)**, host, none, overlay, custom bridge (compose ใช้)
+- **Docker Compose** = เครื่องมือ**กำหนดและรันแอปที่มีหลาย container พร้อมกัน** โดยเขียน config ทั้งหมดไว้ใน **YAML ไฟล์เดียว** (`compose.yaml` / `docker-compose.yml`)
+  - ถ้าไม่มี Compose ต้องพิมพ์ `docker run …` ยาว ๆ ทีละ container (web, database, cache) แล้วผูก network กับ volume เอง → Compose รวมไว้ที่เดียว สั่งครั้งเดียวจบ
+  - เรียกกันด้วยชื่อ service (`db`) · `build:` = path ของ Dockerfile
+
+| คำสั่ง compose | ทำอะไร |
+|---|---|
+| `docker compose up -d` | สร้างและรันทุก service แบบ background |
+| `docker compose down` | หยุดและลบ container กับ network (volume ยังอยู่ ถ้าไม่ใส่ `-v`) |
+| `docker compose logs -f` | ดู log |
+| `docker compose ps` | ดูสถานะ |
+
+- **Volume** = พื้นที่เก็บข้อมูลแบบ**ถาวร (persistent storage)** ที่อยู่นอก container
+  - ไฟล์ที่เขียนใน container จะหายเมื่อลบ container เพราะ container เป็นของ**ชั่วคราว (ephemeral)** → ใช้ volume เก็บข้อมูลที่ต้องอยู่รอด เช่น database, ไฟล์ที่ผู้ใช้อัปโหลด, log
+  - ชนิด: **named volume** (เหมาะ database), bind mount (dev), tmpfs (memory)
+- **Docker Networking** = ระบบที่ทำให้ container **คุยกันเองได้** และ**คุยกับโลกภายนอกได้**
+  - driver: **bridge (default)**, host, none, overlay, custom bridge (compose ใช้)
 - Best practices: official image, ระบุ version, alpine, จัดลำดับ cache, `.dockerignore`, multi-stage, **least privileged user** (`USER node`), scan image
 - **ห้ามใส่ secret ใน Dockerfile** (`ENV DB_PASSWORD=…` เห็นด้วย `docker history`) → inject ตอน runtime `--env-file`
 
