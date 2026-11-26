@@ -63,7 +63,7 @@ export function Snow() {
         speed: 0.25 + r * 0.28 + Math.random() * 0.25, // big flakes fall faster (parallax)
         drift: 0.3 + Math.random() * 0.7,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.35 + Math.random() * 0.5,
+        alpha: 0.12 + Math.random() * 0.28, // faint: 0.12–0.40
       }
     }
     const resize = () => {
@@ -73,7 +73,7 @@ export function Snow() {
       canvas.width = w * dpr
       canvas.height = h * dpr
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const want = Math.round(Math.min(160, (w * h) / 9000)) // ~40 on a phone, ~160 on desktop
+      const want = Math.round(Math.min(70, (w * h) / 22000)) // ~14 on a phone, ~70 on desktop
       while (flakes.length < want) flakes.push(make(true))
       flakes.length = want
     }
