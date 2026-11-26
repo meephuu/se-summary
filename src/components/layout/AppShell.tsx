@@ -5,6 +5,7 @@ import { ChapterMenu } from './ChapterMenu'
 import { floatingPanel, site } from '../../site.config'
 import { FloatingPanel } from '../panel/FloatingPanel'
 import { PageSearch } from './PageSearch'
+import { Snow } from './Snow'
 import { ReadingProgress } from './ReadingProgress'
 import { TableOfContents } from './TableOfContents'
 import styles from './AppShell.module.css'
@@ -99,6 +100,7 @@ export function AppShell({ chapter, headings, children }: Props) {
 
   return (
     <>
+      <Snow />
       <ReadingProgress />
       <div className={styles.topbar} data-topbar>
         <button className={styles.menuButton} onClick={() => setOpen(true)} aria-label="เปิดเมนู">
