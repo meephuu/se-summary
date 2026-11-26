@@ -14,5 +14,5 @@ import { maintenance } from '../16-maintenance/mcq'
 import { scmSqa } from '../17-scm-sqa/mcq'
 import { standards } from '../19-standards/mcq'
 
-const data: QuizSetData[] = [design, testing, ui, deploy, architecture, security, devsecops, maintenance, scmSqa, standards]
+const data: QuizSetData[] = [design, testing, ui, deploy, security, devsecops, architecture, maintenance, scmSqa, standards]
 export default data

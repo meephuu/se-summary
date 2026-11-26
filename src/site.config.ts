@@ -109,16 +109,6 @@ export const CHAPTERS: Chapter[] = [
     Content: lazy(() => import('./chapters/12-deploy/content.mdx')),
   },
   {
-    id: 'architecture',
-    no: 13,
-    title: 'Software Architecture & NFRs',
-    subtitle: 'Architecture & NFRs',
-    source: '13_Software_Architecture_NFRs.pdf',
-    blurb: 'architecture vs design, FR/NFR/ASR, ADR, availability, stateless, deployment diagram, client-server, cloud, monolith vs microservices · 3%',
-    accent: RED,
-    Content: lazy(() => import('./chapters/13-architecture/content.mdx')),
-  },
-  {
     id: 'security',
     no: 14,
     title: 'Design for Security',
@@ -137,6 +127,16 @@ export const CHAPTERS: Chapter[] = [
     blurb: 'CALMS, CI vs Continuous Delivery vs Deployment, DORA, GitHub Actions, SAST/SCA/DAST, security gates · บท 12 + 14 + 15 รวม 8%',
     accent: GREEN,
     Content: lazy(() => import('./chapters/15-devsecops/content.mdx')),
+  },
+  {
+    id: 'architecture',
+    no: 13,
+    title: 'Software Architecture & NFRs',
+    subtitle: 'Architecture & NFRs',
+    source: '13_Software_Architecture_NFRs.pdf',
+    blurb: 'architecture vs design, FR/NFR/ASR, ADR, availability, stateless, deployment diagram, client-server, cloud, monolith vs microservices · 3%',
+    accent: RED,
+    Content: lazy(() => import('./chapters/13-architecture/content.mdx')),
   },
   {
     id: 'maintenance',
